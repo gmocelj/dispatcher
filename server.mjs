@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { StringDecoder } from 'node:string_decoder';
 import { Bad, openPage } from './lib/util.mjs';
 import { DATA } from './lib/store.mjs';
-import { terms, clients, info, adopt } from './lib/terminals.mjs';
+import { terms, clients, info, adopt, replay } from './lib/terminals.mjs';
 import { API, reopen } from './lib/api.mjs';
 import { request as review } from './lib/review.mjs';
 
@@ -77,7 +77,7 @@ const server = http.createServer(async (req, res) => {
       res.on('error', () => {}); res.on('close', () => clients.delete(res));
       for (const t of terms.values()) {
         res.write(JSON.stringify({ type: 'term', term: info(t) }) + '\n');
-        res.write(JSON.stringify({ type: 'data', id: t.id, d: Buffer.concat(t.chunks).toString('base64') }) + '\n');
+        for (const m of replay(t)) res.write(JSON.stringify(m) + '\n');
       }
       res.write(JSON.stringify({ type: 'ready', version: VERSION }) + '\n'); clients.add(res); return;
     }

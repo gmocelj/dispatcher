@@ -4,6 +4,7 @@ import { run, start, restyle, size, adopt } from './terms.js';
 import { GUIDE } from './guide.js';
 import { bar, strip, row, active, resume } from './side.js';
 import { openFile } from './panel.js';
+import { todayPage } from './today.js';
 
 export const MODELS = [['', 'Default'], ['fable', 'Fable'], ['opus', 'Opus'], ['sonnet', 'Sonnet'], ['haiku', 'Haiku']];
 const MODES = [['', 'Default'], ['manual', 'Asks for every action'], ['acceptEdits', 'Accepts file edits by itself'], ['plan', 'Makes a plan first'], ['auto', 'Automatic'], ['bypassPermissions', 'No questions at all (risky)']];
@@ -210,7 +211,7 @@ function guidePage(v) {
   const t = GUIDE.find(t => t.id === v.id) || GUIDE[0], box = el('div', 'page guide'), nav = el('nav', '', GUIDE.map(x => { const b = btn(x.title, () => bus.go({ type: 'guide', id: x.id }), 'row' + (x === t ? ' on' : '')); if (x === t) b.setAttribute('aria-current', 'page'); return b; })), i = GUIDE.indexOf(t), next = GUIDE[i + 1];
   nav.setAttribute('aria-label', 'Topics'); box.append(nav, el('article', '', el('h2', '', t.title), md(t.md), next && el('p', '', btn('Next: ' + next.title, () => bus.go({ type: 'guide', id: next.id }))))); return box;
 }
-export const PAGES = { guide: guidePage, work: workPage, agent: agentPage, project, session, schedule, stats: statsPage, settings, welcome };
+export const PAGES = { today: todayPage, guide: guidePage, work: workPage, agent: agentPage, project, session, schedule, stats: statsPage, settings, welcome };
 export function pageHead(v) {
   if (v.type === 'agent') return [btn('‹ Running', () => bus.go({ type: 'work' }))];
   if (v.type === 'project') { const p = S.projects.find(p => p.id === v.id); if (!p) return []; const more = btn('More', e => { e.preventDefault(); menuAt(more, [['Edit', () => editProject(p)], ['Save as template', () => saveTemplate(p)], [p.done ? 'Make active again' : 'Mark as finished', () => act('projectSet', { id: p.id, done: !p.done })], ...(p.done ? [] : snoozeItems(p)), 'Careful', ['Delete project', () => { if (confirm('Delete the project “' + p.name + '” and its tasks? Folders and sessions stay on disk.')) { S.view = null; act('projectDelete', { id: p.id }); } }]]); }); return [btn('New session', () => newSession({ cwd: p.folders[0], project: p.id })), more]; }

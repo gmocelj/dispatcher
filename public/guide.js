@@ -83,6 +83,19 @@ When an agent stops because its limit is used up, this is offered by itself abov
 Antigravity has no import, so it reads the conversation from a file. That file is in \`~/.dispatcher/carry\` and is deleted after 30 days, at a later transfer.
 
 The original stays unchanged, and the new session has a link to it. Do not let both change the same files at the same time. The conversation is sent to the company of the new agent.` },
+  { id: 'today', title: 'Today: the overview of a day', keys: 'today day yesterday summary overview standup stand-up report commits finished stopped', md: `**Today** at the bottom of the left column shows one day: what was worked on, what finished, what stopped and why, and what still needs you. It is made from the records on this computer. No agent is asked, so it uses nothing from your limits.
+
+- Sessions are grouped by project, and the others by folder. Groups and sessions that need you come first, then the ones that work, then the rest.
+- **Needs you** means that a session waits for your answer, or stopped because of a used-up limit or an error, or was closed before it finished.
+- A session that went on after that day says so instead of a result.
+- For git folders you see the commits made that day on local branches, and how many files are not committed now.
+- **Previous day** and **Next day** go up to 30 days back. **Copy as text** copies a short Markdown summary without the answers, for example for a stand-up note.
+
+What an agent does not write down is left out:
+
+- **Files** come from edit tools and, in Claude, from the changes it notes after a command. Subagents of Claude and Codex are included. Other changes made by commands are not seen.
+- **Tokens** are shown for Claude, Codex and Copilot from the terminal, without subagents.
+- **The Antigravity app** keeps its conversations encrypted, so only the time of its last note is known.` },
   { id: 'schedule', title: 'Scheduled tasks', keys: 'schedule automatic time', md: `A scheduled task opens a new Claude session with your prompt at the chosen time: once a day, every hour, or every 30 or 15 minutes.
 
 The Mac has to be awake. For frequent tasks a new session replaces the previous one when it finishes.` },

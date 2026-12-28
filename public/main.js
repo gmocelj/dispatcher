@@ -5,7 +5,7 @@ import { PAGES, pageHead, newSession, research } from './pages.js';
 import { palette } from './palette.js';
 import { togglePanel, syncPanel } from './panel.js';
 
-const TITLES = { guide: 'Guide', work: 'Running', schedule: 'Schedule', stats: 'Statistics', settings: 'Settings' };
+const TITLES = { today: 'Today', guide: 'Guide', work: 'Running', schedule: 'Schedule', stats: 'Statistics', settings: 'Settings' };
 let pageSig = '', pageNo = 0, headSig = '', prev = null, trail = null;
 function status(msg) { msg ||= S.stale || ''; const e = $('#error'); e.replaceChildren(msg, ...(msg && msg === S.stale ? [' ', btn('Refresh', () => location.reload())] : [])); e.hidden = !msg; }
 
@@ -28,9 +28,10 @@ function stage() {
   st.className = ''; page(v || { type: 'welcome' });
 }
 async function page(v) {
-  const s = v.type === 'session' && S.sessions.find(s => s.key === v.key), sig = JSON.stringify([v, v.type === 'session' ? [s?.updated, s?.group, s?.moving, s?.limit] : v.type === 'project' ? [S.rev, Math.floor(Date.now() / 60000)] : v.type === 'work' ? [S.rev, Math.floor(Date.now() / 15000)] : v.type === 'agent' ? Math.floor(Date.now() / 5000) : v.type === 'schedule' ? S.schedules : v.type === 'settings' ? [S.settings, S.templates] : v.type === 'welcome' ? [!!S.sessions.length, !!S.projects.length, S.sessions.some(s => s.term), S.sessions.some(s => s.external)] : 0]);
+  const s = v.type === 'session' && S.sessions.find(s => s.key === v.key), sig = JSON.stringify([v, v.type === 'session' ? [s?.updated, s?.group, s?.moving, s?.limit] : v.type === 'project' ? [S.rev, Math.floor(Date.now() / 60000)] : v.type === 'work' ? [S.rev, Math.floor(Date.now() / 15000)] : v.type === 'agent' ? Math.floor(Date.now() / 5000) : v.type === 'today' ? [Math.floor(Date.now() / 60000), S.sessions.filter(s => s.group !== 'past').map(s => s.key + s.group)] : v.type === 'schedule' ? S.schedules : v.type === 'settings' ? [S.settings, S.templates] : v.type === 'welcome' ? [!!S.sessions.length, !!S.projects.length, S.sessions.some(s => s.term), S.sessions.some(s => s.external)] : 0]);
   if (sig === pageSig) return; pageSig = sig; const me = ++pageNo; let box; const st = $('#stage'), old = st.firstElementChild?.classList.contains('page') ? st.firstElementChild : null, k = v.type + (v.id || v.key || '');
   if (v.type === 'stats' && old?.dataset.k !== k) st.replaceChildren(el('p', 'pempty', 'Calculating usage from the conversations. The first time can take a while.'));
+  if (v.type === 'today' && old?.dataset.k !== k) st.replaceChildren(el('p', 'pempty', 'Reading the records of that day. The first time can take a while.'));
   try { box = await PAGES[v.type](v); } catch (e) { box = el('div', 'page', el('p', '', e.message)); } if (me !== pageNo) return; if (!box) { S.view = null; return bus.render(); }
   const same = old?.dataset.k === k, y = old?.scrollTop, end = box.dataset.end && (!same || old.scrollHeight - y - old.clientHeight < 60), drafts = same ? [...old.querySelectorAll('[data-keep]')].map(i => [i.dataset.keep, i.value, i === document.activeElement]) : []; box.dataset.k = k;
   st.replaceChildren(box); box.scrollTop = end ? box.scrollHeight : same ? y : 0; for (const [n, val, f] of drafts) { const i = box.querySelector('[data-keep="' + n + '"]'); if (i) { i.value = val; if (f) i.focus(); } }
@@ -38,7 +39,7 @@ async function page(v) {
 function head() {
   const v = S.view, t = v?.type === 'term' && S.terms.get(v.id), s = t ? sessionOf(t.info.id) : v?.type === 'session' && S.sessions.find(s => s.key === v.key), panel = !$('#panel').hidden;
   const sig = JSON.stringify([v, t?.info, s, panel, gridTerms().length, S.projects]); if (sig === headSig) return; headSig = sig;
-  const p = S.projects.find(p => p.id === (v?.type === 'project' ? v.id : s?.project)), title = v?.type === 'grid' ? 'All terminals (' + gridTerms().length + ')' : v?.type === 'project' ? p?.name : t ? termTitle(t) : s?.title || (v?.type === 'agent' ? v.label : TITLES[v?.type]) || '', h = $('#head');
+  const p = S.projects.find(p => p.id === (v?.type === 'project' ? v.id : s?.project)), title = v?.type === 'grid' ? 'All terminals (' + gridTerms().length + ')' : v?.type === 'project' ? p?.name : t ? termTitle(t) : s?.title || (v?.type === 'agent' ? v.label : v?.type === 'today' && v.id ? 'Earlier day' : TITLES[v?.type]) || '', h = $('#head');
   const sub = t || s ? el('div', 'line small mut', el('span', 'cut', short(s?.cwd || (t ? t.info.cwd : ''))), s?.branch && el('span', 'cut', s.branch), s && agentTag(s) && el('span', '', agentTag(s)), s?.from && btn('continued from ' + (AGENTS[s.from.tool] || s.from.tool), () => { const f = S.sessions.find(x => x.sessionId === s.from.id); f ? goSession(f) : toast('The original conversation no longer exists.'); }, 'link', 'Open the original conversation'), p && btn(p.name, () => bus.go({ type: 'project', id: p.id }), 'link')) : null;
   h.replaceChildren(el('div', 'grow', el('h1', 'cut', title), sub), ...(v ? pageHead(v) : []));
   if (s && !s.term && !s.external) h.append(btn(s.background ? 'Open terminal' : elsewhere(s) || 'Continue here', () => resume(s), 'solid'));

@@ -6,7 +6,7 @@ async page => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme, reducedMotion: 'reduce' }), p = await context.newPage();
     try {
       p.on('pageerror', e => done.push(name + ': ' + e.message));
-      await p.goto(LINK); await p.locator('.strip').nth(5).waitFor(); await steps(p); await p.waitForTimeout(2500);
+      await p.goto(LINK); await p.locator('.strip').nth(5).waitFor(); await steps(p); await p.waitForTimeout(4000); await p.locator('#toast').waitFor({ state: 'hidden' });
       await p.screenshot({ path: OUT + '/' + name + '.png' }); done.push(name);
     } finally { await context.close(); }
   }

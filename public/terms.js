@@ -56,7 +56,7 @@ function makeTerm(info) {
   // Writing is allowed, reading the clipboard is not.
   x.parser.registerOscHandler(52, d => { const v = d.slice(d.indexOf(';') + 1); if (!t.replay && t.info.kind === 'agent' && v !== '?' && t.pane.contains(document.activeElement)) try { navigator.clipboard.writeText(new TextDecoder().decode(bytes(v))).catch(() => {}); } catch {} return true; });
   x.registerLinkProvider({ provideLinks: (y, cb) => cb(findLinks(t, y)) });
-  x.onResize(({ rows, cols }) => { if (t.info.exit === null) api('resize', { id: info.id, rows, cols }).catch(() => {}); });
+  x.onResize(({ rows, cols }) => { if (!t.replay && t.info.exit === null) api('resize', { id: info.id, rows, cols }).catch(() => {}); });
   host.addEventListener('focusin', () => { if (S.focus !== info.id) { S.focus = info.id; if (isGrid()) bus.render(); } });
   new ResizeObserver(() => refit(t)).observe(host);
   S.terms.set(info.id, t); return t;
@@ -99,7 +99,7 @@ export function reviewBar(t) { // Claude waits for a decision about a file edit
 export function refit(t) {
   if (!t.host.isConnected || !t.host.clientWidth) return;
   if (!t.opened) { t.x.open(t.host); t.opened = true; }
-  const f = isGrid() ? Math.max(9, S.ui.font - 2) : S.ui.font; if (t.x.options.fontSize !== f) t.x.options.fontSize = f; t.fit.fit();
+  const f = isGrid() ? Math.max(9, S.ui.font - 2) : S.ui.font; if (t.x.options.fontSize !== f) t.x.options.fontSize = f; if (t.replay) return; t.fit.fit(); // the history is drawn at its own size first
   if (t.stale) { t.stale = false; nudge(t); }
 }
 export async function closeTerm(t) {
@@ -130,13 +130,14 @@ export async function stream(status) {
         for (const l of lines) {
           const m = JSON.parse(l), t = S.terms.get(m.id || m.term?.id);
           if (m.type === 'data') t?.x.write(bytes(m.d));
+          else if (m.type === 'size') t?.x.write('', () => t.x.resize(m.cols, m.rows));
           else if (m.type === 'term') {
             const n = t || makeTerm(m.term); n.info = m.term; got.add(m.term.id); if (ready) n.replay = false;
             n.ended.hidden = m.term.exit === null; n.ended.textContent = m.term.kind === 'agent' ? 'The session has ended. You can continue it from the list.' : m.term.exit === 0 ? 'The command has finished.' : 'The command failed (code ' + m.term.exit + ').';
             bus.render(); bus.refresh();
           } else if (m.type === 'review') bus.refresh();
           else if (m.type === 'closed') drop(m.id);
-          else if (m.type === 'ready') { ready = true; if (S.version && S.version !== m.version) { S.stale = 'Dispatcher was updated to version ' + m.version + '.'; status(S.stale); } S.version ||= m.version; for (const [id, t] of [...S.terms]) got.has(id) ? t.x.write('', () => { t.replay = false; nudge(t); }) : drop(id); }
+          else if (m.type === 'ready') { ready = true; if (S.version && S.version !== m.version) { S.stale = 'Dispatcher was updated to version ' + m.version + '.'; status(S.stale); } S.version ||= m.version; for (const [id, t] of [...S.terms]) got.has(id) ? t.x.write('', () => { t.replay = false; refit(t); nudge(t); }) : drop(id); }
         }
       }
     } catch (e) { if (!(e instanceof TypeError)) console.error(e); }

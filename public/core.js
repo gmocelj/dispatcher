@@ -14,7 +14,7 @@ export function askKey() {
   form('Connect this window', [{ name: 'k', label: 'Key', required: true, help: 'In a terminal, in the Dispatcher folder, run: npm run key. The key is copied by itself, so paste it here.' }], 'Connect', async v => { const k = /[0-9a-f]{64}/.exec(v.k)?.[0]; if (!k) throw new Error('This is not a key. Run npm run key and paste what it copied.'); store.set('key', k); location.reload(); });
 }
 
-export const S = { rev: '', sessions: [], tools: ['claude'], projects: [], reviews: [], templates: [], schedules: [], settings: {}, home: '', restorable: 0, view: null, tab: store.get('tab', 's'), terms: new Map(), ui: { theme: 'auto', termTheme: 'dark', font: 13, ...store.get('ui', {}) } };
+export const S = { rev: '', sessions: [], tools: ['claude'], projects: [], reviews: [], limits: [], templates: [], schedules: [], settings: {}, home: '', restorable: 0, view: null, tab: store.get('tab', 's'), terms: new Map(), ui: { theme: 'auto', termTheme: 'dark', font: 13, ...store.get('ui', {}) } };
 export const bus = { render() {}, refresh() {}, go() {} }; // filled in by main.js
 
 export async function api(name, body = {}) {

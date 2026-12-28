@@ -3,6 +3,7 @@ import { stream, refit, restyle, closeTerm, isGrid, reviewBar, gridTerms, isShor
 import { carryTo, carryName, carry, renderSide, numbered, goSession, resume, elsewhere, canMove, move, canWait, waitMove, sessionMenu } from './side.js';
 import { PAGES, pageHead, newSession, research } from './pages.js';
 import { palette } from './palette.js';
+import { renderLimits, warnLimits } from './limits.js';
 import { togglePanel, syncPanel } from './panel.js';
 
 const TITLES = { guide: 'Guide', work: 'Running', schedule: 'Schedule', stats: 'Statistics', settings: 'Settings' };
@@ -12,7 +13,7 @@ function status(msg) { msg ||= S.stale || ''; const e = $('#error'); e.replaceCh
 bus.go = v => { S.view = v; pageSig = ''; if (v?.type === 'term') S.focus = v.id; bus.render(); if (v?.type === 'term') setTimeout(() => { if (!$('dialog[open]')) S.terms.get(v.id)?.x.focus(); }, 30); };
 bus.grid = () => { if (isGrid()) bus.go(trail || (S.focus && { type: 'term', id: S.focus }) || null); else if (gridTerms().length) { trail = S.view; bus.go({ type: 'grid' }); } else toast('No open terminals.'); };
 bus.theme = () => restyle();
-bus.render = force => { if (force) pageSig = ''; stage(); head(); renderSide(); syncPanel(); };
+bus.render = force => { if (force) pageSig = ''; stage(); head(); renderSide(); renderLimits(); syncPanel(); };
 
 function stage() {
   const st = $('#stage'); let v = S.view;
@@ -69,7 +70,7 @@ async function load() {
       for (const n of S.notes || []) if (!told.has(n.id)) { told.add(n.id); if (!firstLoad) { toast(n.text); if ('Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) new Notification('Dispatcher', { body: n.text, tag: n.id }); } } firstLoad = false;
       prev = new Map(S.sessions.map(s => [s.key, s.group]));
     }
-    bus.render();
+    bus.render(); warnLimits();
   } catch (e) { if (!(e instanceof Error && /not responding/.test(e.message))) console.error(e); }
   busy = false; w.forEach(f => f()); if (again || waiters.length) { again = false; load(); }
 }

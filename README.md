@@ -1,6 +1,11 @@
 # Dispatcher
 
-All Claude Code, Codex, GitHub Copilot and Antigravity sessions in one window, with real terminals. For macOS and Linux.
+One window for all your coding agent sessions: Claude Code, Codex, GitHub Copilot and Antigravity. See which one waits for you, review an edit before it is written, and continue a conversation in another agent. It runs only on your computer, on macOS and Linux.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/main-light.png">
+  <img src="docs/images/main-dark.png" alt="Dispatcher: on the left numbered sessions that wait, work or are idle, on the right the terminal of the chosen session">
+</picture>
 
 ## Run
 
@@ -11,6 +16,8 @@ Requires Node 22.13+, `python3`, `git` and the Claude Code CLI.
 
 The browser opens by itself. In Chrome you can install it as a separate app; its icon then shows how many sessions wait for you.
 Another port: `PORT=5000 npm start`.
+
+To look around first, with invented data and without any agent: `npm run demo`.
 
 ## Run in the background (macOS)
 
@@ -37,7 +44,22 @@ For the Dock: in Safari choose File > Add to Dock, in Chrome choose Install. If 
 - **Panel:** changes and commits, stash, merge, rebase, files with editing and highlighting, `CLAUDE.md` and memory, branch history (right click a commit for more), worktrees, commands from `.vscode/tasks.json` and `package.json`.
 - **In progress:** running dynamic workflows and subagents of every Claude session, with phase, agents, duration and output tokens; open any agent to read along. `⌘I` sends a question to a subagent.
 - **Schedule:** a task that starts daily, hourly, or every 30 or 15 minutes while Dispatcher is running.
+- **Today:** what was done on a day in every project, what stopped and why, commits, and what needs you. Up to 30 days back, and it can be copied as text.
+- **Limits:** how much of the Claude and Codex limits is used, with a warning at 80% and 95%. For Claude it is known from sessions opened in Dispatcher.
+- **Same file:** a warning when two active sessions change the same file. Changes made by shell commands, Antigravity and Copilot Chat are not seen.
 - **Statistics:** token usage computed from conversations on this computer.
+
+**Review a change before it is written.** Accept all of it or only some parts.
+
+![A proposed edit with two parts next to the terminal, with buttons to accept or reject it and to leave a part out](docs/images/review.png)
+
+**Follow a plan.** Each phase is its own session, and progress is read from the Markdown file.
+
+![A project with its active sessions and a plan of four phases, one done and one waiting for an answer](docs/images/plan.png)
+
+**Continue in another agent.** You see exactly what is sent before it is sent.
+
+![The preview of a conversation before it continues in Codex, with the full text that will be sent](docs/images/continue.png)
 
 The app has its own guide: `?` in the lower left corner, or search for a topic with `⌘K`.
 
@@ -58,7 +80,7 @@ The app has its own guide: `?` in the lower left corner, or search for a topic w
 ## Review before write
 
 It works for sessions started or resumed in Dispatcher, in permission modes where Claude asks. It adds hooks with `--settings` for that
-session only; your Claude settings are not changed. If Dispatcher is not reachable, the normal question in the terminal stays.
+session only; your Claude settings are not changed. In the same way it adds a status line that notes how much of the limits is used, and keeps your own line when you have one. If Dispatcher is not reachable, the normal question in the terminal stays.
 Turn it off in Settings.
 
 ## Agents
@@ -82,13 +104,15 @@ Subagent conversations are left out of the list and counted only in statistics. 
 - Listens only on this computer (127.0.0.1 and ::1) and requires the key from `~/.dispatcher/token`.
 - No automatic updates. Two libraries, both for the terminal display, with locked versions and integrity checks.
 
-Your data is in `~/.dispatcher`. Dispatcher never changes conversations; a copy from an earlier answer, or a conversation continued in another agent, is a new one. Antigravity has no import, so it reads the conversation from a private file in `~/.dispatcher/carry`; such files are removed after 30 days, at a later transfer.
+Your data is in `~/.dispatcher`. Dispatcher never changes conversations; a copy from an earlier answer, or a conversation continued in another agent, is a new one. Antigravity has no import, so it reads the conversation from a private file in `~/.dispatcher/carry`; such files are removed after 30 days, at a later transfer. The Today page keeps shortened last answers in `today-cache.json`, with likely secrets hidden and readable only by you.
 
 ## Coming from Dispečer 2.x
 
 The app was called Dispečer. Before you update, run `npm run service:off`; after it, `mv ~/.dispecer ~/.dispatcher` and `npm run service:on`. Open sessions keep working.
 
 ## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules of the code and how to send a pull request.
 
     npm run setup             # once: turns on the checks before commit and push
     npm test                  # invented data in a temporary HOME; no agent is started and nothing is sent

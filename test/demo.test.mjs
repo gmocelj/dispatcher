@@ -10,7 +10,7 @@ before(async () => {
 });
 after(() => { if (p.exitCode === null) p.kill('SIGTERM'); });
 test('it shows invented sessions in every state, and nothing from the real HOME', async () => {
-  const o = await until(async () => { const o = await api('overview'); return o.sessions.some(s => s.work?.workflows.length) && o; }, 'a running workflow'); top = path.dirname(o.home); const on = o.sessions.filter(s => s.group !== 'past');
+  const o = await until(async () => { const o = await api('overview'); return o.sessions.some(s => s.work?.workflows.length) && o.reviews.length && ['waiting', 'busy', 'idle'].every(g => o.sessions.some(s => s.group === g)) && o; }, 'a running workflow and a session in every state'); top = path.dirname(o.home); const on = o.sessions.filter(s => s.group !== 'past');
   assert.match(o.home, /\/dispatcher-demo-\w+\/home$/); assert.deepEqual(new Set(on.map(s => s.group)), new Set(['waiting', 'busy', 'idle'])); assert.deepEqual(new Set(on.map(s => s.tool)), new Set(['claude', 'codex', 'copilot']));
   assert.ok(o.sessions.every(s => s.cwd.startsWith(o.home + '/')) && !o.sessions.some(s => s.sessionId === real.id)); assert.deepEqual((await api('search', { q: MARKER })).results, []); assert.equal((await api('reviewGet', { id: o.reviews[0].id })).parts, 2);
 });

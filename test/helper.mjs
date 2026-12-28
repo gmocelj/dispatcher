@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import net from 'node:net';
 import crypto from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -32,12 +33,16 @@ export function claudeSession(cwd, items, id = uuid()) {
 }
 
 export async function server() {
-  const port = 20000 + crypto.randomInt(30000), start = () => spawn(process.execPath, [path.join(ROOT, 'server.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  // a port that is free on both addresses; another program may listen on a random one; only our server knows the answer to /hello
+  const free = (port, host) => new Promise(ok => { const x = net.createServer(); x.on('error', e => ok(e.code === 'EADDRINUSE' ? 0 : -1)); // -1: this computer has no such address
+    x.listen(port, host, () => { const p = x.address().port; x.close(() => ok(p)); }); });
+  let port = 0; while (!port) { port = await free(0, '127.0.0.1'); if (port && !await free(port, '::1')) port = 0; }
+  const start = () => spawn(process.execPath, [path.join(ROOT, 'server.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] });
   const s = { port, log: '' }, watch = () => { for (const o of [s.proc.stdout, s.proc.stderr]) o.on('data', d => { s.log += d; }); };
   s.raw = (method, url, { headers = {}, body } = {}) => new Promise((ok, no) => { const r = http.request({ host: '127.0.0.1', port, path: url, method, headers }, res => { let t = ''; res.setEncoding('utf8'); res.on('data', d => { t += d; }); res.on('end', () => ok({ code: res.statusCode, headers: res.headers, text: t })); }); r.on('error', no); r.end(body); });
   s.key = () => fs.readFileSync(path.join(DATA, 'token'), 'utf8').trim();
   s.api = async (name, body = {}) => { const r = await s.raw('POST', '/api/' + name, { headers: { 'x-token': s.key() }, body: JSON.stringify(body) }), o = JSON.parse(r.text); if (r.code !== 200) throw Object.assign(new Error(o.error), { code: r.code }); return o; };
-  s.up = async () => { s.proc = start(); watch(); await until(() => s.raw('GET', '/').then(() => true, () => false), 'server start: ' + s.log); };
+  s.up = async () => { s.proc = start(); watch(); const n = 'ab'.repeat(24); await until(() => s.raw('GET', '/hello?n=' + n).then(r => r.text === crypto.createHmac('sha256', s.key()).update('hello ' + n).digest('hex'), () => false), 'server start: ' + s.log); };
   s.kill = sig => new Promise(ok => { s.proc.once('exit', ok); s.proc.kill(sig); });
   s.screen = id => new Promise((ok, no) => { const r = http.request({ host: '127.0.0.1', port, path: '/api/stream', method: 'POST', headers: { 'x-token': s.key() } }, res => { let t = ''; const D = []; res.setEncoding('utf8'); res.on('data', d => { t += d; const L = t.split('\n'); t = L.pop(); for (const l of L) { const m = JSON.parse(l); if (m.type === 'data' && m.id === id) D.push(Buffer.from(m.d, 'base64')); if (m.type === 'ready') { r.destroy(); ok(Buffer.concat(D).toString()); } } }); }); r.on('error', no); r.end('{}'); });
   await s.up(); return s;

@@ -99,7 +99,7 @@ const PID = path.join(DATA, 'server.pid'), SERVICE = !!process.env.DISPECER_SERV
 const other = Number(fs.existsSync(PID) && fs.readFileSync(PID, 'utf8'));
 if (other && other !== process.pid) { let cmd = ''; try { cmd = execFileSync('ps', ['-o', 'command=', '-p', String(other)], { encoding: 'utf8' }); } catch {} if (/server\.mjs|service-run\.mjs/.test(cmd)) { console.error('Dispečer već radi. Otvori ga: npm run open'); process.exit(1); } }
 fs.writeFileSync(PID, String(process.pid), { mode: 0o600 });
-if (SERVICE) try { const L = path.join(DATA, 'service.log'); if (fs.statSync(L).size > 1e6) fs.truncateSync(L); } catch {}
+if (SERVICE) try { const f = fs.openSync(path.join(DATA, 'service.log'), 'r+'); try { if (fs.fstatSync(f).size > 1e6) fs.ftruncateSync(f); } finally { fs.closeSync(f); } } catch {}
 
 await adopt();
 // `localhost` can also mean ::1; if that address stayed free, another user of this computer could answer there and get the key

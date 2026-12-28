@@ -17,8 +17,8 @@ kbd{font:12px var(--mono);color:var(--mut)}.mut{color:var(--mut)}.small{font-siz
 .grip{width:5px;flex:none;margin:0 -2px;z-index:3;cursor:col-resize;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}.grip:hover{background:var(--busy)}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 .railtop{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 8px}#brand{border:0;padding:4px 0;font-size:17px;font-weight:700;letter-spacing:-.01em}#brand{display:flex;gap:7px;align-items:center}#brand:hover{background:none}
-#find{margin:0 12px 8px;display:flex;justify-content:space-between;gap:8px;color:var(--mut);background:var(--bg)}#find span{overflow:hidden;text-overflow:ellipsis}
-#next{margin:0 12px 8px;background:var(--wait);border-color:var(--wait);color:var(--onink);font-weight:600;display:flex;justify-content:space-between}#next kbd{color:inherit}
+#find{margin:0 12px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);background:var(--bg)}#find span{overflow:hidden;text-overflow:ellipsis}
+#next{margin:0 12px 8px;background:var(--wait);border-color:var(--wait);color:var(--onink);font-weight:600;display:flex;justify-content:space-between;align-items:center}#next kbd{color:inherit}
 .tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line)}.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:7px 9px;color:var(--mut)}.tabs button:hover{background:none;color:var(--ink)}.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
 #list{flex:1;overflow:auto;padding:8px 0 16px}.railfoot{display:flex;flex-wrap:wrap;gap:0 2px;border-top:1px solid var(--line);padding:6px 8px}.railfoot button{flex:1 0 auto;white-space:nowrap;border:0;font-size:13px;padding:5px 4px;color:var(--mut)}.railfoot button.on{color:var(--ink);font-weight:600}
 #limits{border-top:1px solid var(--line);padding:5px 8px}#limits+.railfoot{border-top:0;padding-top:0}#limits[hidden]+.railfoot{border-top:1px solid var(--line);padding-top:6px}
@@ -76,4 +76,9 @@ dialog{border:1px solid var(--line);border-radius:8px;background:var(--rail);col
 .railfoot [data-go=guide]{flex:0 0 28px}.guide{display:grid;grid-template-columns:210px minmax(0,1fr);gap:32px;align-items:start}.guide nav{position:sticky;top:0}.guide nav .row{white-space:normal}.guide article{max-width:70ch}.guide .md li{margin:4px 0}
 main{container-type:inline-size}.guide ul,.guide ol{padding-left:20px}.guide article button{max-width:100%;white-space:normal;text-align:left}@container(max-width:760px){.guide{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}.guide nav{position:static;display:grid;align-content:start;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.guide nav .row{padding:4px 8px}}
 @media(max-width:1000px){#panel{position:fixed;inset:0 0 0 auto;width:min(var(--pw),92vw);z-index:5;border-left:1px solid var(--line)}.grip[data-for=panel]{display:none}}@media(max-width:700px){#rail{width:220px}.three{grid-template-columns:1fr}}
-.carry p{margin:4px 0}.carry details{margin-top:8px}.carry summary{cursor:pointer}.carrytext{max-height:38vh;overflow:auto;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px}.carrytext h4{margin:8px 0 2px}.carrytext pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:12px}
+.carry p{margin:4px 0}.carry details{margin-top:8px}.carry summary{cursor:pointer}.carrytext{max-height:30vh;overflow:auto;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:6px}.carrytext h4{margin:8px 0 2px}.carrytext pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:12px}
+#ptabs{padding:0 6px}#ptabs button{padding-inline:6px}.page h2 button:not(.link){font-size:14px;font-weight:400}.carry{margin-bottom:12px}
+/* the switch of a part stays in view when the lines are wider than the panel */
+.diff .h .line{position:sticky;left:8px;max-width:calc(min(var(--pw),92vw) - 24px)}.diff .h .grow{overflow:hidden;text-overflow:ellipsis}
+/* the terminal is fitted to the computed height, which must not include the padding */
+.term{box-sizing:content-box}

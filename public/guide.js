@@ -16,7 +16,7 @@ The most useful shortcuts: \`⌘J\` goes to the next session that waits for you,
 Text you started there but did not send is lost. If a dev server or something similar was started from the session, Dispatcher warns you, and in an automatic move it does not move the session but tells you.
 
 After the move you can close the old terminal window. Do not open the same session in two places.` },
-  { id: 'waiting', title: 'When a session waits for you', keys: 'wait permission notification yellow', md: `A session waits when Claude asks for permission or asks a question. It is then at the top of the list, in yellow, and the number is also in the window title.
+  { id: 'waiting', title: 'When a session waits for you', keys: 'wait permission notification yellow', md: `A session waits when Claude asks for permission or asks a question, and when any agent asks at the start whether to trust the folder. It is then at the top of the list, in yellow, and the number is also in the window title.
 
 - \`⌘J\` takes you to the next one that waits.
 - \`⌃1\` to \`⌃9\` opens the active session with that number.

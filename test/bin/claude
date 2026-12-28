@@ -1,9 +1,15 @@
-// Stand-in for Claude Code: answers `agents`, and with a prompt that starts with EDIT it asks for permission through the hook.
+// Stand-in for Claude Code: answers `agents`, and with a prompt that starts with EDIT it asks for permission through the hook,
+// with TRUST it first asks whether to trust the folder.
 import fs from 'node:fs'; import { spawn } from 'node:child_process';
 const a = process.argv.slice(2);
 if (a[0] === 'agents') { let t = '[]'; try { t = fs.readFileSync(process.env.HOME + '/agents.json', 'utf8'); } catch {} console.log(t); process.exit(); }
 console.log('ARGS ' + JSON.stringify(a)); const at = a.indexOf('--settings'), hooks = at < 0 ? null : JSON.parse(a[at + 1]).hooks;
 const call = (event, p) => new Promise(ok => { const h = hooks[event][0].hooks[0], c = spawn(h.command, h.args, { stdio: ['pipe', 'pipe', 'inherit'] }); let o = ''; c.stdout.on('data', d => { o += d; }); c.on('close', () => ok(o)); c.stdin.end(JSON.stringify(p)); });
+if (a[0] === 'TRUST') { // drawn like the real one: gaps are cursor moves, and the answer erases it
+  const draw = no => ['─'.repeat(60), ' Adding a new directory:', '', ' Is this a directory you created or one you trust?', '', (no ? ' ❯ ' : '   ') + 'No, exit', (no ? '   ' : ' ❯ ') + 'Yes, add it', '', ' enter to confirm · esc to exit'].map(l => l.replace(/(\S) (?=\S)/g, '$1\x1b[1C')).join('\r\n') + '\r\n', wipe = '\x1b[1A\x1b[2K'.repeat(9) + '\x1b[G';
+  fs.writeFileSync(process.env.HOME + '/trust.pid', String(process.pid)); process.stdin.setRawMode(true); process.stdout.write('\x1b[?25l' + draw(true)); let no = true;
+  await new Promise(ok => process.stdin.on('data', function on(d) { if (/\x1b\[[AB]/.test(d)) process.stdout.write(wipe + draw(no = !no)); if (String(d) === '\r') { process.stdin.off('data', on); process.stdout.write(wipe + 'Trusted\r\n'); ok(); } }));
+}
 if (a[0]?.startsWith('EDIT ')) {
   const file = a[0].slice(5), before = fs.readFileSync(file, 'utf8'), p = { tool_name: 'Write', tool_input: { file_path: file, content: before.replace('line 3\n', 'line 3 NEW\n').replace('line 30\n', 'line 30 NEW\n') } };
   const d = JSON.parse(await call('PermissionRequest', p) || '{}').hookSpecificOutput?.decision; console.log('DECISION ' + JSON.stringify(d));

@@ -1,7 +1,9 @@
 // Stand-in for Codex: speaks the import part of its app-server protocol and otherwise prints its arguments.
 import fs from 'node:fs'; import readline from 'node:readline';
 const a = process.argv.slice(2); if (a.includes('--help')) { console.log('--no-daemon'); process.exit(); }
-if (a[0] !== 'app-server') { console.log('ARGS ' + JSON.stringify(a)); process.stdin.resume(); } else {
+if (a[0] !== 'app-server') { console.log('ARGS ' + JSON.stringify(a)); process.stdin.resume();
+  if (a.at(-1) === 'TRUST') { process.stdin.setRawMode(true); process.stdout.write('\x1b[?1049h\x1b[2J\x1b[2;3HFolder\x1b[2;10Haccess\x1b[5;3HTrust\x1b[5;9Hthis\x1b[5;14Hfolder?\x1b[7;1H› 1. Trust and continue\x1b[8;3H2. Back to Agent Command Center\x1b[10;3Henter continue · esc back'); process.stdin.once('data', () => process.stdout.write('\x1b[?1049l› Ask Codex\r\n')); }
+} else {
   const say = o => console.log(JSON.stringify(o));
   readline.createInterface({ input: process.stdin }).on('line', l => {
     const m = JSON.parse(l); if (m.method === 'initialize') say({ id: m.id, result: {} });

@@ -100,6 +100,7 @@ export function refit(t) {
   if (!t.host.isConnected || !t.host.clientWidth) return;
   if (!t.opened) { t.x.open(t.host); t.opened = true; }
   const f = isGrid() ? Math.max(9, S.ui.font - 2) : S.ui.font; if (t.x.options.fontSize !== f) t.x.options.fontSize = f; t.fit.fit();
+  if (t.stale) { t.stale = false; nudge(t); }
 }
 export async function closeTerm(t) {
   const s = sessionOf(t.info.id);
@@ -111,8 +112,8 @@ export function adopt(info) { if (!S.terms.has(info.id)) makeTerm(info).replay =
 export async function start(body) { const o = await api('open', { ...size(), ...body }); adopt(o); bus.go({ type: 'term', id: o.id }); bus.refresh(); return o; }
 export const run = body => start(body).catch(e => toast(e.message));
 
-// after a reload: a short change of size makes Claude draw the screen again
-function nudge(t) { if (t.info.exit !== null || !t.opened) return; const { rows, cols } = t.x, id = t.info.id; api('resize', { id, rows: rows - 1, cols }).then(() => new Promise(r => setTimeout(r, 80))).then(() => api('resize', { id, rows: t.x.rows, cols: t.x.cols })).catch(() => {}); }
+// after a reload: a short change of size makes Claude draw the screen again; a terminal that is not shown yet waits until it is
+function nudge(t) { if (t.info.exit !== null) return; if (!t.opened) { t.stale = true; return; } const { rows, cols } = t.x, id = t.info.id; api('resize', { id, rows: rows - 1, cols }).then(() => new Promise(r => setTimeout(r, 80))).then(() => api('resize', { id, rows: t.x.rows, cols: t.x.cols })).catch(() => {}); }
 function drop(id) { const t = S.terms.get(id); if (!t) return; S.terms.delete(id); t.x.dispose(); t.pane.remove(); if (S.view?.id === id) S.view = null; if (S.focus === id) S.focus = null; bus.render(); bus.refresh(); }
 
 export async function stream(status) {

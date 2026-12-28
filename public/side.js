@@ -2,6 +2,7 @@
 import { $, S, bus, el, btn, ago, base, store, num, WHY, AGENTS, agentTag, toast, limitText, api, vscode, menu, act, form } from './core.js';
 import { run, closeTerm, size, adopt } from './terms.js';
 import { editProject, newSession } from './pages.js';
+import { warnings, line } from './overlap.js';
 
 const GROUPS = [['waiting', 'Waiting for you'], ['busy', 'Working'], ['idle', 'Open, idle']];
 const open = new Set(store.get('open', [])), limits = {};
@@ -72,10 +73,10 @@ function workLine(w) {
   return el('div', 'small wls', rows, more && el('div', 'mut', more));
 }
 export function strip(s) {
-  const n = numbered().indexOf(s) + 1, g = s.git;
+  const n = numbered().indexOf(s) + 1, g = s.git, same = warnings(s, S.sessions, store), work = s.work?.workflows.length || s.work?.agents.length;
   return ctx(el('button', 'strip ' + s.group + (isOn(s) ? ' on' : ''), el('span', 'no', String(n)), el('span', 'in',
     el('span', 'line', el('span', 't cut grow', s.title), el('span', 'mut small', ago(s.updated))),
-    s.group === 'waiting' ? el('div', 'why cut', WHY[s.waitingFor] || s.waitingFor || 'Waiting for you') : s.limit && s.group === 'idle' ? el('div', 'why cut', limitText(s.limit)) : s.work?.workflows.length || s.work?.agents.length ? workLine(s.work) : s.last ? el('div', 'mut small cut', s.last.replace(/\*\*|`|^#+ /g, '')) : null,
+    s.group === 'waiting' ? el('div', 'why cut', WHY[s.waitingFor] || s.waitingFor || 'Waiting for you') : s.limit && s.group === 'idle' ? el('div', 'why cut', limitText(s.limit)) : same.length ? [el('div', 'why cut', line(same)), work ? workLine(s.work) : null] : work ? workLine(s.work) : s.last ? el('div', 'mut small cut', s.last.replace(/\*\*|`|^#+ /g, '')) : null,
     el('div', 'line small mut', el('span', 'cut grow', base(s.cwd) + (s.branch ? ' / ' + s.branch : '')), s.scheduled && el('span', '', 'scheduled'), agentTag(s) && el('span', 'cut', agentTag(s)), s.external && s.tool === 'claude' && el('span', '', s.moving ? 'moves when done' : 'other terminal'), s.background && el('span', '', 'background'),
       g?.add || g?.del ? el('span', 'num', el('span', 'plus', '+' + g.add), ' ', el('span', 'minus', '−' + g.del)) : null))), s);
 }
@@ -95,7 +96,7 @@ export function renderSide() {
   nx.hidden = !waiting; if (waiting) nx.replaceChildren(el('span', '', waiting === 1 ? 'One session is waiting for you' : 'Waiting for you: ' + waiting), el('kbd', '', '⌘J'));
   for (const b of document.querySelectorAll('[data-go]')) b.classList.toggle('on', S.view?.type === b.dataset.go);
   const jobs = S.sessions.reduce((n, s) => n + (s.work ? s.work.workflows.length + s.work.agents.length : 0), 0), jb = document.querySelector('[data-go=work]'), jt = 'Running' + (jobs ? ' (' + jobs + ')' : ''); if (jb.textContent !== jt) jb.textContent = jt;
-  const n = JSON.stringify([S.rev, S.view, S.focus, S.tab, limits, [...S.terms.values()].map(t => t.info), Math.floor(Date.now() / 60000)]); if (n === sig) return; sig = n;
+  const n = JSON.stringify([S.rev, S.hid, S.view, S.focus, S.tab, limits, [...S.terms.values()].map(t => t.info), Math.floor(Date.now() / 60000)]); if (n === sig) return; sig = n;
   $('#tab-s').setAttribute('aria-selected', S.tab === 's'); $('#tab-p').setAttribute('aria-selected', S.tab === 'p');
   const list = $('#list'), y = list.scrollTop, foc = list.contains(document.activeElement) && document.activeElement.dataset.key, out = [];
   if (S.tab === 'p') {

@@ -39,6 +39,14 @@ It works for Claude sessions started or continued in Dispatcher, and only in mod
 - **Commands:** commands from \`.vscode/tasks.json\` and \`package.json\`, with their output.
 
 \`⌘\` + click on a path in the terminal opens that file in the panel.` },
+  { id: 'overlap', title: 'Two sessions in the same file', keys: 'conflict overlap overwrite same file parallel warning', md: `When two active sessions changed the same file within the last hour, both show **Same file as…** in the list and above the terminal, and you get one message about it.
+
+- **Open the other session** takes you to it, so you can stop one of them or tell it to read the file again.
+- **Hide** removes the warning until a new conflict appears.
+
+Subagents of one session are not a conflict, and neither are separate git worktrees: the same file there has another path.
+
+**What is not seen:** files changed by shell commands, for example \`sed\`, a formatter or \`git checkout\`, and changes from Copilot Chat and Antigravity. No warning does not prove that there is no conflict.` },
   { id: 'projects', title: 'Projects and a plan with phases', keys: 'project plan phase task roadmap track template', md: `A project joins several folders, their sessions, tasks and a plan. Sessions join by themselves, by folder.
 
 **The plan** is a plain Markdown file. Headings are phases, and \`- [ ]\` lines are items.

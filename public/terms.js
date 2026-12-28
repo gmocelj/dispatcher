@@ -1,7 +1,8 @@
 // Terminals in the browser: xterm, input, links, copying, reconnecting.
-import { S, bus, api, el, btn, toast, limitText, TOKEN, askKey, web, base } from './core.js';
+import { S, bus, api, el, btn, toast, store, menuAt, limitText, TOKEN, askKey, web, base } from './core.js';
 import { openFile, openTab } from './panel.js';
-import { carryTo, carryName, carry } from './side.js';
+import { carryTo, carryName, carry, goSession } from './side.js';
+import { warnings, line, hide } from './overlap.js';
 
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const DARK = { background: '#151e1d', foreground: '#e6ede9', cursor: '#e6ede9', selectionBackground: '#3d5a63' };
@@ -85,9 +86,14 @@ async function type(t, d) { // one request at a time, so letters do not arrive o
   while (t.buf) { const d = t.buf; t.buf = ''; try { await api('input', { id: t.info.id, d }); } catch (e) { toast(e.message); } }
   t.sending = false;
 }
+function sameBar(t, w) { // another session changes the same file
+  const others = [...new Map(w.map(x => [x.id, x.other])).values()], text = el('span', 'grow cut', line(w) + '. One may overwrite the other.'); text.title = w.map(x => x.file + ' (' + x.other.title + ')').join('\n');
+  const go = btn(others.length > 1 ? 'Open the other…' : 'Open the other session', e => { if (others.length < 2) return goSession(S.sessions.find(s => s.sessionId === others[0].sessionId) || others[0]); e.preventDefault(); menuAt(go, others.map(s => [s.title, () => goSession(s)])); });
+  t.review.replaceChildren(text, go, btn('Hide', () => { hide(w, store); S.hid = (S.hid || 0) + 1; bus.render(); }, '', 'Until a new conflict appears'));
+}
 export function reviewBar(t) { // Claude waits for a decision about a file edit
-  const r = S.reviews.filter(r => r.term === t.info.id), s = !r.length && t.info.exit === null && sessionOf(t.info.id), lim = s && s.group !== 'busy' && s.limit, sig = lim ? 'limit' + lim.until + carryTo(s) : r.map(x => x.id).join(); if ((t.reviewSig || '') === sig) return; t.reviewSig = sig;
-  t.review.hidden = !r.length && !lim; if (lim) return t.review.replaceChildren(el('span', 'grow cut', limitText(lim)), ...carryTo(s).map(x => btn(carryName(x), () => carry(sessionOf(t.info.id), x)))); if (!r.length) return;
+  const r = S.reviews.filter(r => r.term === t.info.id), s = !r.length && t.info.exit === null && sessionOf(t.info.id), lim = s && s.group !== 'busy' && s.limit, same = s && !lim && s.group !== 'waiting' ? warnings(s, S.sessions, store) : [], sig = lim ? 'limit' + lim.until + carryTo(s) : same.length ? 'same' + same.map(w => w.key + w.other.title) : r.map(x => x.id).join(); if ((t.reviewSig || '') === sig) return; t.reviewSig = sig;
+  t.review.hidden = !r.length && !lim && !same.length; if (lim) return t.review.replaceChildren(el('span', 'grow cut', limitText(lim)), ...carryTo(s).map(x => btn(carryName(x), () => carry(sessionOf(t.info.id), x)))); if (same.length) return sameBar(t, same); if (!r.length) return;
   t.review.replaceChildren(el('span', 'grow cut', 'Claude waits for approval of ' + base(r[0].file) + (r.length > 1 ? ', more: ' + (r.length - 1) : '')), el('span', 'num', '+' + r[0].add + ' −' + r[0].del), btn('Look at the change', () => { if (S.view?.id !== t.info.id) bus.go({ type: 'term', id: t.info.id }); openTab('review'); }, 'solid'));
 }
 export function refit(t) {

@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 2.10.2
+Current version: 2.11.0
 
 ## 1. Still to verify
 
@@ -44,9 +44,9 @@ Rule for all agents: never read sign-in files (for example `~/.gemini/oauth_cred
 
 ## 5. Guide inside Dispečer
 
-- [x] "Uputstvo" page in the app, in Serbian, searchable from `⌘K`
+- [x] "Guide" page in the app, searchable from `⌘K`
 - [x] Topics: moving a session from another terminal, waiting sessions, review before write, projects and plans with phases, workflows and subagents, copies, schedule, Dock and key, the service
-- [x] Short "how" links next to the places where they are needed, for example on a session marked "drugi terminal"
+- [x] Short "how" links next to the places where they are needed, for example on a session marked "other terminal"
 - [x] First start: a few steps that lead to the first session and project
 
 ## 6. Continue a conversation in another agent
@@ -59,5 +59,12 @@ Claude resumes a session file written in its own format (not an official feature
 - [x] Copilot, Copilot Chat and Antigravity conversations as a source for Claude and Codex (2.9.0; preview checked, answer not yet)
 - [x] Into Antigravity: a new session that starts from a file with the conversation (2.10.0)
 - [ ] Into Copilot, through its import, once the monthly limit renews
-- [x] When an agent stops because its limit is used up, offer "Nastavi u ..." right there (2.10.0; Claude and Copilot checked on real records)
+- [x] When an agent stops because its limit is used up, offer "Continue in..." right there (2.10.0; Claude and Copilot checked on real records)
 - [ ] Same for Codex and Antigravity: Codex is written but no real record was available to check it, Antigravity does not have it yet
+
+## 7. Public repository
+
+- [x] Tests with invented data, checks before commit and push, and the same checks on GitHub (2.10.1)
+- [x] The interface, the guide and the comments in English (2.11.0)
+- [ ] Limits of all agents in one place, with a warning before one is used up
+- [ ] "Waiting for you" also when an agent asks whether to trust a folder

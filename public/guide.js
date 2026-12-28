@@ -1,106 +1,106 @@
 // The guide inside the app. Topics are Markdown, shown by the page and found by the palette (⌘K).
 export const GUIDE = [
-  { id: 'pocetak', title: 'Prvi koraci', keys: 'start pocetak kako', md: `Dispečer prikazuje sve tvoje sesije na jednom mestu: koja te čeka, koja radi, a koja miruje.
+  { id: 'start', title: 'First steps', keys: 'start begin how', md: `Dispečer shows all your sessions in one place: which one waits for you, which one works and which one is idle.
 
-1. **Pogledaj listu levo.** Žuta sesija čeka tebe, plava radi, zelena miruje.
-2. **Klikni na sesiju** da je otvoriš. Sesije iz drugih terminala su samo za čitanje dok ih ne prebaciš.
-3. **Uključi obaveštenja** u Podešavanjima, da ti javi kad te neka sesija čeka ili završi.
-4. **Napravi projekat** ako radiš u više foldera odjednom.
+1. **Look at the list on the left.** A yellow session waits for you, a blue one works, a green one is idle.
+2. **Click a session** to open it. Sessions from other terminals are read only until you move them.
+3. **Turn on notifications** in Settings, to be told when a session waits for you or finishes.
+4. **Create a project** if you work in several folders at once.
 
-Najkorisnije prečice: \`⌘J\` vodi na sledeću sesiju koja te čeka, a \`⌘K\` traži bilo šta.` },
-  { id: 'prebacivanje', title: 'Prebacivanje sesije iz drugog terminala', keys: 'prebaci premesti drugi terminal vscode bg exit preuzmi', md: `Sesija označena sa „drugi terminal“ otvorena je u VS Code-u ili Terminalu.
+The most useful shortcuts: \`⌘J\` goes to the next session that waits for you, and \`⌘K\` finds anything.` },
+  { id: 'move', title: 'Moving a session from another terminal', keys: 'move take over other terminal vscode bg exit', md: `A session marked “other terminal” is open in VS Code or Terminal.
 
-- **Ako miruje:** otvori je i klikni **Prebaci ovde**. Dispečer je tamo zatvara i ovde nastavlja isti razgovor.
-- **Ako radi:** klikni **Prebaci kad završi**. Dispečer čeka da ona i njeni subagenti završe, pa je prebaci sam. Možeš da odustaneš istim dugmetom.
+- **If it is idle:** open it and click **Move here**. Dispečer closes it there and continues the same conversation here.
+- **If it works:** click **Move when done**. Dispečer waits until the session and its subagents finish, then moves it. The same button cancels.
 
-Tekst koji si tamo započeo, a nisi poslao, gubi se. Ako je iz sesije pokrenut dev server ili slično, Dispečer te upozori, a kod automatskog prebacivanja ne prebacuje nego javi.
+Text you started there but did not send is lost. If a dev server or something similar was started from the session, Dispečer warns you, and in an automatic move it does not move the session but tells you.
 
-Posle prebacivanja stari prozor terminala možeš da zatvoriš. Istu sesiju nemoj da otvaraš na dva mesta.` },
-  { id: 'cekaju', title: 'Kad te sesija čeka', keys: 'ceka dozvola obavestenja zuto', md: `Sesija čeka kad Claude traži dozvolu ili postavi pitanje. Tada je na vrhu liste, žuta, a broj se vidi i u naslovu prozora.
+After the move you can close the old terminal window. Do not open the same session in two places.` },
+  { id: 'waiting', title: 'When a session waits for you', keys: 'wait permission notification yellow', md: `A session waits when Claude asks for permission or asks a question. It is then at the top of the list, in yellow, and the number is also in the window title.
 
-- \`⌘J\` te vodi na sledeću koja čeka.
-- \`⌃1\` do \`⌃9\` otvara aktivnu sesiju sa tim brojem.
-- \`⌘\\\` prikazuje sve otvorene terminale odjednom.` },
-  { id: 'pregled', title: 'Pregled izmena pre upisa', keys: 'diff razlika prihvati odbij dozvola izmena', md: `Kad Claude traži dozvolu da izmeni fajl, iznad terminala se pojavi traka **Pogledaj izmenu**.
+- \`⌘J\` takes you to the next one that waits.
+- \`⌃1\` to \`⌃9\` opens the active session with that number.
+- \`⌘\\\` shows all open terminals at once.` },
+  { id: 'review', title: 'Reviewing changes before they are written', keys: 'diff accept reject permission change', md: `When Claude asks for permission to edit a file, a bar with **Look at the change** appears above the terminal.
 
-- **Prihvati** upisuje izmenu.
-- **Izostavi ovaj deo** preskače jedan deo, a ostalo prihvataš.
-- **Odbij** je ne upisuje. Napiši šta da promeni i Claude to dobija.
-- **Prihvataj sve u ovoj sesiji** znači da te do kraja sesije više ne pita za izmene fajlova.
-- **Odgovoriću u terminalu** vraća pitanje u terminal.
+- **Accept** writes the change.
+- **Leave this part out** skips one part, and you accept the rest. Claude is told what you left out.
+- **Reject** does not write it. Say what to change and Claude gets it.
+- **Accept everything in this session** means it will not ask about file edits again until the session ends.
+- **I will answer in the terminal** gives the question back to the terminal.
 
-Radi za sesije pokrenute ili nastavljene u Dispečeru, i samo u režimima u kojima Claude pita. U automatskom režimu nema šta da se pregleda unapred; tada izmene vidiš u panelu, u kartici **Izmene**.` },
-  { id: 'panel', title: 'Panel: izmene, fajlovi, git', keys: 'git commit push grana worktree fajlovi komande stash merge', md: `\`⌘E\` otvara panel pored terminala.
+It works for Claude sessions started or continued in Dispečer, and only in modes where Claude asks. In automatic mode there is nothing to review in advance; look at the changes in the panel, under **Changes**.` },
+  { id: 'panel', title: 'Panel: changes, files, git', keys: 'git commit push branch worktree files commands stash merge', md: `\`⌘E\` opens the panel next to the terminal.
 
-- **Izmene:** šta je promenjeno, commit, push i pull. Pod **Više** su stash, merge, rebase i brisanje grane.
-- **Fajlovi:** pregled i izmena fajlova, \`CLAUDE.md\` i memorija.
-- **Istorija:** commit-i i grane. Desni klik na commit nudi još radnji.
-- **Worktree:** poseban folder za drugu granu, da se dve sesije ne sudaraju.
-- **Komande:** pokretanje komandi iz \`.vscode/tasks.json\` i \`package.json\`, sa izlazom.
+- **Changes:** what was changed, commit, push and pull. Under **More** are stash, merge, rebase and deleting a branch.
+- **Files:** reading and editing files, \`CLAUDE.md\` and memory.
+- **History:** commits and branches. A right click on a commit offers more actions.
+- **Worktrees:** a separate folder for another branch, so two sessions do not collide.
+- **Commands:** commands from \`.vscode/tasks.json\` and \`package.json\`, with their output.
 
-\`⌘\` + klik na putanju u terminalu otvara taj fajl u panelu.` },
-  { id: 'projekti', title: 'Projekti i plan sa fazama', keys: 'projekat plan faza zadatak roadmap pravac sablon', md: `Projekat spaja više foldera, njihove sesije, zadatke i plan. Sesije ulaze same, po folderu.
+\`⌘\` + click on a path in the terminal opens that file in the panel.` },
+  { id: 'projects', title: 'Projects and a plan with phases', keys: 'project plan phase task roadmap track template', md: `A project joins several folders, their sessions, tasks and a plan. Sessions join by themselves, by folder.
 
-**Plan** je običan Markdown fajl. Naslovi su faze, a redovi \`- [ ]\` su stavke.
+**The plan** is a plain Markdown file. Headings are phases, and \`- [ ]\` lines are items.
 
-1. Otvori projekat i klikni **Napravi sa Claude-om**, ili izaberi postojeći fajl.
-2. Klikni **Pokreni** pored faze. Otvara se posebna sesija samo za nju.
-3. Claude štiklira stavke u fajlu, a napredak vidiš uživo.
+1. Open the project and click **Make it with Claude**, or choose an existing file.
+2. Click **Start** next to a phase. A separate session opens just for it.
+3. Claude ticks items in the file, and you see the progress live.
 
-Kad više faza radi istovremeno, uključi **U posebnom git worktree-u**. Izmene posle treba spojiti.
+When several phases run at once, turn on **In a separate git worktree**. The changes have to be merged later.
 
-**Uputstvo za Claude** u podešavanjima projekta dobija svaka nova Claude sesija tog projekta.` },
-  { id: 'utoku', title: 'Workflow-i, subagenti i istraživanje', keys: 'workflow subagent agent istrazi u toku', md: `**U toku** dole levo prikazuje sve workflow-e i subagente koji rade, iz svih Claude sesija. Klik na agenta otvara njegov razgovor.
+Every new Claude session of the project gets the **Instructions for Claude** from the project settings.` },
+  { id: 'running', title: 'Workflows, subagents and research', keys: 'workflow subagent agent research running', md: `**Running**, at the bottom left, shows all workflows and subagents at work, from all Claude sessions. A click on an agent opens its conversation.
 
-**Istraži** (\`⌘I\`) šalje pitanje subagentu. Glavni rad se ne prekida, a odgovor stiže u istu sesiju. Polje za kucanje u terminalu treba da bude prazno.
+**Research** (\`⌘I\`) sends a question to a subagent. The main work is not interrupted, and the answer arrives in the same session. The input field in the terminal should be empty.
 
-„Bez novosti“ ne znači da je agent stao. Često čeka dugačku komandu, na primer testove.` },
-  { id: 'kopije', title: 'Kopija sesije', keys: 'kopija fork vrati nazad poruka', md: `Kopija je nova sesija sa istim dotadašnjim razgovorom. Original ostaje kakav jeste, i od tog trenutka jedna ne zna šta druga radi.
+“No news” does not mean that an agent stopped. It often waits for a long command, for example tests.` },
+  { id: 'copies', title: 'Copy of a session', keys: 'copy fork back earlier message', md: `A copy is a new session with the same conversation so far. The original stays as it is, and from then on neither knows what the other does.
 
-- **Cela sesija:** Više → **Napravi kopiju**.
-- **Od ranijeg odgovora:** otvori prošlu sesiju, pređi mišem preko odgovora i klikni **Nova kopija odavde**.
+- **The whole session:** More → **Copy the conversation**.
+- **From an earlier answer:** open a past session, move the mouse over an answer and click **New copy from here**.
 
-Kopira se samo razgovor. Fajlovi na disku ostaju kakvi su sada. Nemoj da pustiš original i kopiju da istovremeno menjaju isti folder.` },
-  { id: 'agenti', title: 'Codex, Copilot i Antigravity', keys: 'codex copilot gemini antigravity agy filter', md: `Svi razgovori su u istoj listi. Filter na vrhu liste prikazuje samo jednog agenta, a u Podešavanjima možeš neki da isključiš.
+Only the conversation is copied. Files on disk stay as they are now. Do not let the original and the copy change the same folder at the same time.` },
+  { id: 'agents', title: 'Codex, Copilot and Antigravity', keys: 'codex copilot gemini antigravity agy filter', md: `All conversations are in the same list. The filter at the top shows only one agent, and in Settings you can turn some off.
 
-- **Codex i Antigravity CLI:** istorija, pretraga i nastavljanje ovde.
-- **Copilot CLI:** istorija i pretraga. Nastavljanje radi kad je komanda \`copilot\` instalirana.
-- **Gemini CLI:** nije podržan, jer ga je Google ugasio za lične naloge. Umesto njega koristi Antigravity CLI.
-- **Copilot Chat:** čitanje i pretraga, a nastavljaš ga u VS Code-u.
-- **Antigravity aplikacija:** samo planovi i beleške, jer su razgovori šifrovani.` },
-  { id: 'prenos', title: 'Nastavak u drugom agentu', keys: 'prenos prebaci nastavi codex claude limit drugi model handoff', md: `Razgovor iz jednog agenta možeš da nastaviš u drugom, na primer kad ti se potroši limit. Otvori sesiju koja ne radi i klikni **Nastavi u…**, pa izaberi Claude, Codex ili Antigravity. Ako je sesija otvorena u terminalu ovde, ista opcija je u meniju **Više**.
+- **Codex and Antigravity CLI:** history, search and continuing here.
+- **Copilot CLI:** history and search. Continuing works when the \`copilot\` command is installed.
+- **Gemini CLI:** not supported, because Google stopped it for personal accounts. Use Antigravity CLI instead.
+- **Copilot Chat:** reading and search; you continue it in VS Code.
+- **Antigravity app:** only plans and notes, because its conversations are encrypted.` },
+  { id: 'continue', title: 'Continuing in another agent', keys: 'continue carry move codex claude limit other model handoff', md: `A conversation from one agent can go on in another, for example when your limit is used up. Open a session that is not working, click **Continue in…** and choose Claude, Codex or Antigravity. If the session is open in a terminal here, the same option is under **More**.
 
-Kad agent stane jer je limit potrošen, isto se ponudi samo, iznad terminala. Kod Claude-a piše i do kada limit traje.
+When an agent stops because its limit is used up, this is offered by itself above the terminal. For Claude you also see how long the limit lasts.
 
-1. Pogledaj šta se šalje. Lozinke i ključevi se sakrivaju, ali provera ne hvata sve.
-2. Izaberi ceo razgovor ili samo poslednji deo. Kod velikih razgovora se stariji deo sam izostavlja.
-3. Po želji odmah napiši prvu poruku.
+1. Look at what is sent. Passwords and keys are hidden, but the check does not catch everything.
+2. Choose the whole conversation or only the last part. In large conversations the older part is left out by itself.
+3. If you want, write the first message right away.
 
-**Prenosi se:** tekst poruka, kratak spisak urađenog, izmenjeni fajlovi i stanje git-a.
+**Carried over:** the text of messages, a short list of what was done, changed files and the git status.
 
-**Ne prenosi se:** rezultati komandi, dozvole, pokrenuti procesi i subagenti.
+**Not carried over:** results of commands, permissions, running processes and subagents.
 
-Antigravity nema uvoz, pa razgovor pročita iz fajla. Taj fajl stoji u \`~/.dispecer/carry\` i briše se posle 30 dana, pri nekom sledećem prenosu.
+Antigravity has no import, so it reads the conversation from a file. That file is in \`~/.dispecer/carry\` and is deleted after 30 days, at a later transfer.
 
-Original ostaje netaknut, a nova sesija ima link ka njemu. Nemoj da pustiš obe da istovremeno menjaju iste fajlove. Razgovor se šalje firmi čiji je novi agent.` },
-  { id: 'raspored', title: 'Zakazani zadaci', keys: 'raspored zakazi automatski vreme', md: `Zakazani zadatak u izabrano vreme otvara novu Claude sesiju sa tvojim promptom: jednom dnevno, svakog sata, ili na 30 ili 15 minuta.
+The original stays unchanged, and the new session has a link to it. Do not let both change the same files at the same time. The conversation is sent to the company of the new agent.` },
+  { id: 'schedule', title: 'Scheduled tasks', keys: 'schedule automatic time', md: `A scheduled task opens a new Claude session with your prompt at the chosen time: once a day, every hour, or every 30 or 15 minutes.
 
-Mac mora da bude budan. Kod češćih zadataka nova sesija zamenjuje prethodnu kad ona završi.` },
-  { id: 'pozadina', title: 'Rad u pozadini, Dock i ključ', keys: 'servis dock kljuc restart ugasi npm safari chrome', md: `Dispečer radi kao servis i pokreće se kad se prijaviš na Mac. Sesije rade i kad zatvoriš prozor ili ažuriraš Dispečer. Gasi ih samo **Zatvori** na terminalu, ili gašenje Mac-a i odjava. Posle toga Dispečer ponovo otvara sesije koje su bile otvorene.
+The Mac has to be awake. For frequent tasks a new session replaces the previous one when it finishes.` },
+  { id: 'background', title: 'Background, Dock and key', keys: 'service dock key restart stop npm safari chrome', md: `Dispečer can run as a service that starts when you log in to the Mac: \`npm run service:on\` in its folder. Sessions keep working when you close the window or update Dispečer. Only **Close** on a terminal ends them, or shutting down the Mac and logging out. After that Dispečer reopens the sessions that were open.
 
-**Dock:** u Safariju izaberi File → Add to Dock, a u Chrome-u instaliraj stranicu kao aplikaciju.
+**Dock:** in Safari choose File → Add to Dock, in Chrome install the page as an app.
 
-**Ključ** štiti terminale od drugih programa i sajtova. Ako ga prozor traži, pokreni ovo i nalepi ga:
-
-\`\`\`
-npm run --prefix ~/Workspaces/dispecer key
-\`\`\`
-
-Ključ ne deli ni sa kim.
-
-**Ako Dispečer ne radi:**
+**The key** protects the terminals from other programs and web sites. If a window asks for it, run this in the Dispečer folder and paste it:
 
 \`\`\`
-npm run --prefix ~/Workspaces/dispecer service:restart
+npm run key
+\`\`\`
+
+Do not share the key with anyone. If someone may have seen it, \`npm run key:new\` replaces it.
+
+**If Dispečer does not respond:**
+
+\`\`\`
+npm run service:restart
 \`\`\`` },
 ];

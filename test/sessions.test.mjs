@@ -9,4 +9,4 @@ const H = await getHistory();
 test('Claude history', async () => { const h = H.get(A.id); assert.equal(h.title, 'Hello there'); assert.equal(h.cwd, W); assert.equal(h.limit, null); const m = await getMessages(A.id); assert.deepEqual(m.map(x => x.role), ['user', 'assistant']); assert.deepEqual(m[1].tools, ['Read']); });
 test('a used-up limit is seen until the next real answer', () => { assert.equal(H.get(B.id).limit.until, soon * 1000); assert.equal(H.get(C.id).limit, null); });
 test('Codex history hides internal text and shows the limit', () => { const h = H.get(X); assert.equal(h.tool, 'codex'); assert.equal(h.title, 'Fix it'); assert.ok(h.limit); assert.equal(h.state, 'idle'); });
-test('Copilot error is part of the conversation', async () => { const h = H.get(Y); assert.equal(h.title, 'Named'); assert.ok(h.limit); assert.equal((await getMessages(Y)).at(-1).text, 'Greška: Quota used'); });
+test('Copilot error is part of the conversation', async () => { const h = H.get(Y); assert.equal(h.title, 'Named'); assert.ok(h.limit); assert.equal((await getMessages(Y)).at(-1).text, 'Error: Quota used'); });

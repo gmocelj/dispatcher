@@ -36,7 +36,7 @@ if pid == 0:
         os.chdir(cwd)
         os.execvp(cmd[0], cmd)
     except OSError as e:
-        os.write(2, ("Ne mogu da pokrenem %s: %s\r\n" % (cmd[0], e)).encode())
+        os.write(2, ("Cannot start %s: %s\r\n" % (cmd[0], e)).encode())
     os._exit(127)
 os.close(go_r)
 resize(rows, cols)

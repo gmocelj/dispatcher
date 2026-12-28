@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Dispecer: sve Claude Code sesije u jednom prozoru.
-// Ne cita Keychain ni .credentials.json i ne salje nista van ovog racunara.
+// Dispečer: all coding agent sessions in one window.
+// Does not read the Keychain or .credentials.json, and sends nothing out of this computer.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = JSON.parse(fs.readFileSync(path.join(DIR, 'package.json'), 'utf8')).version;
 const PORT = Number(process.env.PORT) || 4777;
 
-// Token: bez njega drugi programi i sajtovi ne mogu da otvaraju terminale.
+// Token: without it other programs and web sites cannot open terminals.
 const TOKEN_FILE = path.join(DATA, 'token');
 let TOKEN = '';
 try { TOKEN = fs.readFileSync(TOKEN_FILE, 'utf8').trim(); } catch {}
@@ -37,12 +37,12 @@ const STATIC = {
   '/fit.js': ['node_modules/@xterm/addon-fit/lib/addon-fit.js', 'text/javascript'],
 };
 for (const [f] of Object.values(STATIC)) if (!fs.existsSync(path.join(DIR, f))) {
-  console.error(`Nedostaje ${f}. Pokreni prvo: npm ci --ignore-scripts`); process.exit(1);
+  console.error(`Missing ${f}. Run this first: npm ci --ignore-scripts`); process.exit(1);
 }
 
 const HEADERS = {
   'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
-  // browser sam zabranjuje stranici da komunicira sa bilo cim osim ovog servera
+  // the browser itself forbids the page to talk to anything except this server
   'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 const HOSTS = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
@@ -71,7 +71,7 @@ const server = http.createServer(async (req, res) => {
       if (over) gone?.(); else if (!gone) answer({}); return;
     }
     if (req.method !== 'POST' || !url.startsWith('/api/')) return reply(405, 'text/plain', 'Method not allowed');
-    if (!tokenOk(req.headers['x-token']) || (req.headers.origin && !HOSTS.some(h => req.headers.origin === 'http://' + h))) return json(401, { error: 'Neispravan ključ.' });
+    if (!tokenOk(req.headers['x-token']) || (req.headers.origin && !HOSTS.some(h => req.headers.origin === 'http://' + h))) return json(401, { error: 'Invalid key.' });
     if (url === '/api/stream') {
       res.writeHead(200, { ...HEADERS, 'content-type': 'application/x-ndjson' });
       res.on('error', () => {}); res.on('close', () => clients.delete(res));
@@ -82,22 +82,22 @@ const server = http.createServer(async (req, res) => {
       res.write(JSON.stringify({ type: 'ready', version: VERSION }) + '\n'); clients.add(res); return;
     }
     const name = url.slice(5);
-    if (!Object.hasOwn(API, name)) return json(404, { error: 'Nepoznato.' });
+    if (!Object.hasOwn(API, name)) return json(404, { error: 'Unknown.' });
     let body = '', dec = new StringDecoder('utf8');
-    for await (const c of req) { body += dec.write(c); if (body.length > 30e6) return json(413, { error: 'Previše podataka.' }); }
+    for await (const c of req) { body += dec.write(c); if (body.length > 30e6) return json(413, { error: 'Too much data.' }); }
     json(200, await API[name](body ? JSON.parse(body) : {}));
   } catch (e) {
     if (!(e instanceof Bad)) console.error(e);
-    if (!res.headersSent) json(e instanceof Bad ? 400 : 500, { error: e instanceof Bad ? e.message : 'Greška na serveru.' });
+    if (!res.headersSent) json(e instanceof Bad ? 400 : 500, { error: e instanceof Bad ? e.message : 'Server error.' });
   }
 });
 server.requestTimeout = 0; // a review may wait for hours
-server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} je zauzet. Drugi port: PORT=${PORT + 1} npm start` : e.message); process.exit(1); });
+server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is taken. Another port: PORT=${PORT + 1} npm start` : e.message); process.exit(1); });
 
 // two servers over the same data would fight for the terminals
 const PID = path.join(DATA, 'server.pid'), SERVICE = !!process.env.DISPECER_SERVICE;
 const other = Number(fs.existsSync(PID) && fs.readFileSync(PID, 'utf8'));
-if (other && other !== process.pid) { let cmd = ''; try { cmd = execFileSync('ps', ['-o', 'command=', '-p', String(other)], { encoding: 'utf8' }); } catch {} if (/server\.mjs|service-run\.mjs/.test(cmd)) { console.error('Dispečer već radi. Otvori ga: npm run open'); process.exit(1); } }
+if (other && other !== process.pid) { let cmd = ''; try { cmd = execFileSync('ps', ['-o', 'command=', '-p', String(other)], { encoding: 'utf8' }); } catch {} if (/server\.mjs|service-run\.mjs/.test(cmd)) { console.error('Dispečer is already running. Open it: npm run open'); process.exit(1); } }
 fs.writeFileSync(PID, String(process.pid), { mode: 0o600 });
 if (SERVICE) try { const f = fs.openSync(path.join(DATA, 'service.log'), 'r+'); try { if (fs.fstatSync(f).size > 1e6) fs.ftruncateSync(f); } finally { fs.closeSync(f); } } catch {}
 
@@ -105,12 +105,12 @@ await adopt();
 // `localhost` can also mean ::1; if that address stayed free, another user of this computer could answer there and get the key
 await new Promise(ok => {
   const v6 = http.createServer((q, r) => server.emit('request', q, r)); v6.requestTimeout = 0;
-  v6.on('error', e => { if (e.code !== 'EADDRINUSE') return ok(); console.error(`Port ${PORT} je zauzet na adresi ::1. Drugi port: PORT=${PORT + 1} npm start`); process.exit(1); }); v6.listen(PORT, '::1', ok);
+  v6.on('error', e => { if (e.code !== 'EADDRINUSE') return ok(); console.error(`Port ${PORT} is taken on the address ::1. Another port: PORT=${PORT + 1} npm start`); process.exit(1); }); v6.listen(PORT, '::1', ok);
 });
 server.listen(PORT, '127.0.0.1', () => {
   const url = `http://localhost:${PORT}/#${TOKEN}`;
-  if (SERVICE) console.log(new Date().toISOString() + ' Dispečer radi na portu ' + PORT); // the key stays out of the log
-  else console.log(`\nDispečer radi.\n${url}\n\nLink sadrži tvoj lokalni ključ, ne deli ga. Ctrl+C gasi samo Dispečer, otvorene sesije nastavljaju da rade.\n`);
+  if (SERVICE) console.log(new Date().toISOString() + ' Dispečer is running on port ' + PORT); // the key stays out of the log
+  else console.log(`\nDispečer is running.\n${url}\n\nThe link contains your local key, do not share it. Ctrl+C stops only Dispečer, open sessions keep working.\n`);
   if (process.platform === 'darwin' && !process.env.NO_OPEN) openPage(url);
   setTimeout(() => reopen().catch(console.error), 1500);
 });

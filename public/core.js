@@ -1,25 +1,25 @@
-// Zajednicko: stanje, pozivi servera, male pomocne funkcije.
+// Shared: state, server calls, small helpers.
 export const $ = s => document.querySelector(s);
 export const store = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-// kljuc stize u #delu linka (ne salje se u URL-u) i odmah se sklanja iz adrese
+// the key arrives in the # part of the link (never sent in the URL) and is removed from the address at once
 let token = location.hash.slice(1);
 if (token) { store.set('key', token); history.replaceState(null, '', '/'); } else token = store.get('key', '');
 export const TOKEN = token;
 if (token) document.querySelector('link[rel=manifest]').href = '/manifest.webmanifest?k=' + token;
 addEventListener('hashchange', () => { if (/^#[0-9a-f]{64}$/.test(location.hash)) location.reload(); }); // link with the key opened in a tab that is already here
 export function askKey() {
-  form('Poveži ovaj prozor', [{ name: 'k', label: 'Ključ', required: true, help: 'U terminalu, u folderu Dispečera, pokreni: npm run key. Ključ se sam kopira, pa ga ovde nalepi.' }], 'Poveži', async v => { const k = /[0-9a-f]{64}/.exec(v.k)?.[0]; if (!k) throw new Error('Ovo nije ključ. Pokreni npm run key i nalepi šta je kopirano.'); store.set('key', k); location.reload(); });
+  form('Connect this window', [{ name: 'k', label: 'Key', required: true, help: 'In a terminal, in the Dispečer folder, run: npm run key. The key is copied by itself, so paste it here.' }], 'Connect', async v => { const k = /[0-9a-f]{64}/.exec(v.k)?.[0]; if (!k) throw new Error('This is not a key. Run npm run key and paste what it copied.'); store.set('key', k); location.reload(); });
 }
 
 export const S = { rev: '', sessions: [], tools: ['claude'], projects: [], reviews: [], templates: [], schedules: [], settings: {}, home: '', restorable: 0, view: null, tab: store.get('tab', 's'), terms: new Map(), ui: { theme: 'auto', termTheme: 'dark', font: 13, ...store.get('ui', {}) } };
-export const bus = { render() {}, refresh() {}, go() {} }; // popunjava main.js
+export const bus = { render() {}, refresh() {}, go() {} }; // filled in by main.js
 
 export async function api(name, body = {}) {
-  let r; try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'x-token': TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Dispečer ne odgovara. Proveri da li je pokrenut.'); }
-  const o = await r.json(); if (!r.ok) throw new Error(o.error || 'Greška.'); return o;
+  let r; try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'x-token': TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Dispečer is not responding. Check that it is running.'); }
+  const o = await r.json(); if (!r.ok) throw new Error(o.error || 'Error.'); return o;
 }
 export const act = (name, body, done) => api(name, body).then(async r => { await bus.refresh(); if (done) toast(done); return r; }, e => { toast(e.message); });
 export function el(tag, cls, ...kids) {
@@ -27,23 +27,23 @@ export function el(tag, cls, ...kids) {
   for (const k of kids.flat()) if (k != null && k !== false) e.append(k); return e;
 }
 export function btn(text, on, cls = '', title = '') { const b = el('button', cls, text); b.type = 'button'; b.onclick = on; if (title) { b.title = title; if (text.length < 2) b.setAttribute('aria-label', title); } return b; }
-export const base = p => (p || '').split('/').filter(Boolean).pop() || 'nepoznat folder';
+export const base = p => (p || '').split('/').filter(Boolean).pop() || 'unknown folder';
 export const short = p => p === S.home ? '~' : p?.startsWith(S.home + '/') ? '~' + p.slice(S.home.length) : p || '';
-export function ago(t) { const s = (Date.now() - t) / 1000; return !t ? '' : s < 60 ? 'sada' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : s < 2592000 ? Math.floor(s / 86400) + ' d' : new Date(t).toLocaleDateString('sr-Latn'); }
+export function ago(t) { const s = (Date.now() - t) / 1000; return !t ? '' : s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : s < 2592000 ? Math.floor(s / 86400) + ' d' : new Date(t).toLocaleDateString('en-GB'); }
 export const dur = ms => { const s = Math.max(0, Math.round(ms / 1000)), m = Math.floor(s / 60); return m < 1 ? s + ' s' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + m % 60 + ' min'; };
-export const num = n => Math.round(n).toLocaleString('sr-Latn');
-export const compact = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + ' mlrd' : n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' mil' : n >= 1e4 ? Math.round(n / 1e3) + ' hilj' : num(n);
+export const num = n => Math.round(n).toLocaleString('en-GB');
+export const compact = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' bn' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : num(n);
 export const AGENTS = { claude: 'Claude', codex: 'Codex', copilot: 'Copilot', copilotchat: 'Copilot Chat', agy: 'Antigravity CLI', antigravity: 'Antigravity' };
 export const agentTag = s => s.tool === 'claude' ? '' : (AGENTS[s.tool] || s.tool) + (s.place ? ', ' + s.place : '');
-export const until = t => { if (!t) return ''; const d = new Date(t), p = n => String(n).padStart(2, '0'), day = d.toDateString() === new Date().toDateString() ? '' : p(d.getDate()) + '.' + p(d.getMonth() + 1) + '. '; return 'do ' + day + p(d.getHours()) + ':' + p(d.getMinutes()); };
-export const limitText = l => 'Limit je potrošen' + (l.until ? ' ' + until(l.until) : '');
-export const WHY = { review: 'Pregledaj izmenu', 'permission prompt': 'Traži dozvolu', 'input needed': 'Čeka odgovor', 'sandbox request': 'Traži sandbox dozvolu', 'worker request': 'Zahtev agenta', 'dialog open': 'Otvoren dijalog' };
+export const until = t => { if (!t) return ''; const d = new Date(t), p = n => String(n).padStart(2, '0'), day = d.toDateString() === new Date().toDateString() ? '' : p(d.getDate()) + '.' + p(d.getMonth() + 1) + '. '; return 'until ' + day + p(d.getHours()) + ':' + p(d.getMinutes()); };
+export const limitText = l => 'Limit used up' + (l.until ? ' ' + until(l.until) : '');
+export const WHY = { review: 'Review the change', 'permission prompt': 'Asks for permission', 'input needed': 'Waits for an answer', 'sandbox request': 'Asks for sandbox permission', 'worker request': 'Request from an agent', 'dialog open': 'A dialog is open' };
 export const web = u => window.open(u, '_blank', 'noopener,noreferrer');
 export const vscode = (p, line) => { location.href = 'vscode://file' + p.split('/').map(encodeURIComponent).join('/') + (line ? ':' + line : ''); };
 let toastT;
 export function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, Math.max(3500, msg.length * 70)); }
 
-export function menu(x, y, items) { // [naziv, radnja] ili samo naslov
+export function menu(x, y, items) { // [name, action] or only a heading
   const m = $('#menu'); m.replaceChildren(...items.filter(Boolean).map(i => { if (typeof i === 'string') return el('div', 'mut', i); const b = btn(i[0], () => { m.hidden = true; i[1](); }); b.setAttribute('role', 'menuitem'); return b; }));
   m.hidden = false; m.style.left = Math.max(4, Math.min(x, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - m.offsetHeight - 8)) + 'px'; m.querySelector('button')?.focus();
 }
@@ -55,14 +55,14 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const b = [...m.querySelectorAll('button')], i = b.indexOf(document.activeElement); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); }
 }, true);
 
-// jedan dijalog za sve obrasce: polja se opisuju, vrednosti stizu u submit
+// one dialog for all forms: fields are described, values arrive in submit
 export function form(title, fields, submitText, submit) {
   const d = $('#dlg'), f = el('form'), err = el('p', 'err'), get = {}; err.setAttribute('role', 'alert'); f.append(el('h2', '', title));
   const make = (o, i) => {
     const id = 'f-' + o.name, w = el('div', 'fld');
     if (o.type === 'node') return o.node;
     if (o.type === 'row') { const r = el('div', 'three', o.fields.map(make)); return r; }
-    if (o.type === 'days') { const set = new Set(o.value), r = el('div', 'days wrap', ['ned', 'pon', 'uto', 'sre', 'čet', 'pet', 'sub'].map((n, d) => [d, n]).sort((a, b) => (a[0] + 6) % 7 - (b[0] + 6) % 7).map(([d, n]) => { const c = el('input'); c.type = 'checkbox'; c.checked = set.has(d); c.onchange = () => c.checked ? set.add(d) : set.delete(d); return el('label', '', c, n); })); get[o.name] = () => [...set]; w.append(el('label', '', o.label), r); return w; }
+    if (o.type === 'days') { const set = new Set(o.value), r = el('div', 'days wrap', ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((n, d) => [d, n]).sort((a, b) => (a[0] + 6) % 7 - (b[0] + 6) % 7).map(([d, n]) => { const c = el('input'); c.type = 'checkbox'; c.checked = set.has(d); c.onchange = () => c.checked ? set.add(d) : set.delete(d); return el('label', '', c, n); })); get[o.name] = () => [...set]; w.append(el('label', '', o.label), r); return w; }
     const c = el(o.type === 'area' ? 'textarea' : o.type === 'select' ? 'select' : 'input'); c.id = id;
     if (o.type === 'check') { c.type = 'checkbox'; c.checked = !!o.value; get[o.name] = () => c.checked; const l = el('label', 'check', c, o.label); w.append(l); }
     else {
@@ -75,12 +75,12 @@ export function form(title, fields, submitText, submit) {
     }
     if (o.help) w.append(el('p', 'small mut', o.help)); return w;
   };
-  const go = el('button', 'solid', submitText); f.append(...fields.filter(Boolean).map(make), err, el('div', 'acts', btn('Otkaži', () => d.close()), go));
+  const go = el('button', 'solid', submitText); f.append(...fields.filter(Boolean).map(make), err, el('div', 'acts', btn('Cancel', () => d.close()), go));
   f.onsubmit = async e => { e.preventDefault(); go.disabled = true; err.textContent = ''; try { await submit(Object.fromEntries(Object.entries(get).map(([k, g]) => [k, g()]))); d.close(); } catch (x) { err.textContent = x.message; } go.disabled = false; };
   d.replaceChildren(f); d.showModal(); (f.querySelector('[data-first]') || f.querySelector('input,textarea,select'))?.focus();
 }
 
-// mali Markdown prikaz; sve ide kroz textContent, pa HTML iz teksta nikad ne postaje deo stranice
+// small Markdown view; everything goes through textContent, so HTML in the text never becomes part of the page
 export function md(src) {
   const out = el('div', 'md'), L = src.replace(/\r/g, '').split('\n'); let i = 0;
   const inline = (s, into) => {

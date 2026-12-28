@@ -39,7 +39,7 @@ For the Dock: in Safari choose File > Add to Dock, in Chrome choose Install. If 
 - **Schedule:** a task that starts daily, hourly, or every 30 or 15 minutes while Dispečer is running.
 - **Statistics:** token usage computed from conversations on this computer.
 
-The app has its own guide in Serbian: `?` in the lower left corner, or search for a topic with `⌘K`.
+The app has its own guide: `?` in the lower left corner, or search for a topic with `⌘K`.
 
 ## Shortcuts
 
@@ -59,7 +59,7 @@ The app has its own guide in Serbian: `?` in the lower left corner, or search fo
 
 It works for sessions started or resumed in Dispečer, in permission modes where Claude asks. It adds hooks with `--settings` for that
 session only; your Claude settings are not changed. If Dispečer is not reachable, the normal question in the terminal stays.
-Turn it off in Podešavanja.
+Turn it off in Settings.
 
 ## Agents
 
@@ -72,7 +72,7 @@ Turn it off in Podešavanja.
 | Antigravity CLI (`agy`) | yes | estimated for terminals opened here | yes |
 | Antigravity app | plans and notes only, conversations are encrypted | no | opens the app |
 
-Subagent conversations are left out of the list and counted only in statistics. Each source can be turned off in Podešavanja.
+Subagent conversations are left out of the list and counted only in statistics. Each source can be turned off in Settings.
 
 ## What it reads and sends
 

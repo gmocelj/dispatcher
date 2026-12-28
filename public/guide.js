@@ -80,6 +80,8 @@ Only the conversation is copied. Files on disk stay as they are now. Do not let 
 
 When an agent stops because its limit is used up, this is offered by itself above the terminal. For Claude you also see how long the limit lasts.
 
+Above the buttons at the bottom left you see how much of the limits of Claude and Codex is used; click a line for the time of renewal. Dispatcher warns you once at 80% and once at 95%. For Claude the numbers come from sessions started here, so they appear after the first answer in one.
+
 1. Look at what is sent. Passwords and keys are hidden, but the check does not catch everything.
 2. Choose the whole conversation or only the last part. In large conversations the older part is left out by itself.
 3. If you want, write the first message right away.

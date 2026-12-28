@@ -17,7 +17,7 @@ const viewCwd = () => { const v = S.view; return v?.type === 'term' || v?.type =
 export function newSession(d = {}) {
   const cwd = d.cwd || viewCwd() || active()[0]?.cwd || S.sessions[0]?.cwd || '', last = store.get('tool', 'claude');
   form('New session', [
-    { name: 'cwd', label: 'Folder', value: short(cwd), required: true, list: dirs(), placeholder: '~/Workspaces/projekat' },
+    { name: 'cwd', label: 'Folder', value: short(cwd), required: true, list: dirs(), placeholder: '~/Workspaces/project' },
     { name: 'prompt', type: 'area', label: 'First prompt', rows: 3, value: d.prompt, help: 'Optional. ⌘↵ starts the session.' },
     { name: 'project', type: 'select', label: 'Project', options: projOpts(d.project), value: d.project || '' },
     launchFields(S.settings.launch),
@@ -111,7 +111,7 @@ export function editSchedule(s) {
     { name: 'project', type: 'select', label: 'Project', options: projOpts(s?.project), value: s?.project || '' }, launchFields(s?.launch),
   ], 'Save', async v => { await api('scheduleSave', { id: s?.id, prompt: v.prompt, cwd: v.cwd, days: v.days, every: +v.every, time: v.time, project: v.project || null, launch: pick(v) }); await bus.refresh(); bus.render(true); });
 }
-const EVERY = { 15: 'na 15 minuta', 30: 'na 30 minuta', 60: 'every hour' };
+const EVERY = { 15: 'every 15 minutes', 30: 'every 30 minutes', 60: 'every hour' };
 function nextRun(s) {
   if (!s.enabled) return 'paused'; const d = new Date(); d.setSeconds(0, 0);
   for (let i = 0; i < 8 * 1440; i++) { d.setMinutes(d.getMinutes() + 1); if (s.days.includes(d.getDay()) && (s.every ? (d.getHours() * 60 + d.getMinutes()) % s.every === 0 : s.time === String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'))) return 'next: ' + d.toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }); }

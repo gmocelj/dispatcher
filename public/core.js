@@ -35,7 +35,7 @@ export const num = n => Math.round(n).toLocaleString('en-GB');
 export const compact = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' bn' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : num(n);
 export const AGENTS = { claude: 'Claude', codex: 'Codex', copilot: 'Copilot', copilotchat: 'Copilot Chat', agy: 'Antigravity CLI', antigravity: 'Antigravity' };
 export const agentTag = s => s.tool === 'claude' ? '' : (AGENTS[s.tool] || s.tool) + (s.place ? ', ' + s.place : '');
-export const until = t => { if (!t) return ''; const d = new Date(t), p = n => String(n).padStart(2, '0'), day = d.toDateString() === new Date().toDateString() ? '' : p(d.getDate()) + '.' + p(d.getMonth() + 1) + '. '; return 'until ' + day + p(d.getHours()) + ':' + p(d.getMinutes()); };
+export const until = t => { if (!t) return ''; const d = new Date(t), p = n => String(n).padStart(2, '0'), day = d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' '; return 'until ' + day + p(d.getHours()) + ':' + p(d.getMinutes()); };
 export const limitText = l => 'Limit used up' + (l.until ? ' ' + until(l.until) : '');
 export const WHY = { review: 'Review the change', 'permission prompt': 'Asks for permission', 'input needed': 'Waits for an answer', 'sandbox request': 'Asks for sandbox permission', 'worker request': 'Request from an agent', 'dialog open': 'A dialog is open', 'folder trust': 'Asks whether to trust the folder' };
 export const web = u => window.open(u, '_blank', 'noopener,noreferrer');

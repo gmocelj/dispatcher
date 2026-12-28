@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
+    "demo": "node scripts/demo.mjs",
     "open": "node lib/service.mjs open",
     "key": "node lib/service.mjs key",
     "key:new": "node lib/service.mjs key:new",

@@ -14,7 +14,7 @@ Commit with the noreply address from GitHub > Settings > Emails; the checks refu
 
 ## Run it with invented data
 
-    node scripts/demo.mjs
+    npm run demo
 
 It prints a link to a Dispatcher with made-up projects and sessions in every state. No agent is needed or started, your own sessions
 are not read, and Ctrl+C removes everything. Use it to try a change and for every picture you attach.

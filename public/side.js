@@ -111,7 +111,7 @@ export function renderSide() {
     const f = agentFilter(); if (f) out.push(f); const mine = S.sessions.filter(shown);
     for (const [g, name] of GROUPS) { const r = mine.filter(s => s.group === g); if (r.length) out.push(el('h3', '', name), ...r.map(strip)); }
     const other = [...S.terms.values()].filter(t => t.info.kind !== 'agent');
-    if (other.length) out.push(el('h3', '', 'Terminals and commands'), ...other.map(t => { const b = btn('', () => bus.go({ type: 'term', id: t.info.id }), 'row' + (S.view?.id === t.info.id ? ' on' : '')); b.append(el('span', 't cut', t.info.title), el('span', 'mut small', base(t.info.cwd)), el('span', 'small ' + (t.info.exit === null ? 'plus' : t.info.exit ? 'minus' : 'mut'), t.info.exit === null ? 'radi' : t.info.exit ? 'error' : 'gotovo')); b.dataset.key = t.info.id; return b; }));
+    if (other.length) out.push(el('h3', '', 'Terminals and commands'), ...other.map(t => { const b = btn('', () => bus.go({ type: 'term', id: t.info.id }), 'row' + (S.view?.id === t.info.id ? ' on' : '')); b.append(el('span', 't cut', t.info.title), el('span', 'mut small', base(t.info.cwd)), el('span', 'small ' + (t.info.exit === null ? 'plus' : t.info.exit ? 'minus' : 'mut'), t.info.exit === null ? 'running' : t.info.exit ? 'error' : 'done')); b.dataset.key = t.info.id; return b; }));
     const pins = mine.filter(s => s.pinned && s.group === 'past' && !s.archived); if (pins.length) out.push(el('h3', '', 'Pinned'), ...pins.map(row));
     const by = new Map(); for (const s of mine) if (s.group === 'past' && !s.archived && !s.pinned) by.has(s.cwd) ? by.get(s.cwd).push(s) : by.set(s.cwd, [s]);
     if (by.size) out.push(el('h3', '', 'Past, by folder'));

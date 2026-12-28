@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "dispecer-key"
+description = "64 hex characters: the key of a local Dispečer, or another key"
+regex = '''(?i)\b[0-9a-f]{64}\b'''
+
+  [[rules.allowlists]]
+  description = "published checksums of the scanners used in CI"
+  condition = "AND"
+  paths = ['''^\.github/workflows/checks\.yml$''']
+  regexes = ['''^(551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb|fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8)$''']

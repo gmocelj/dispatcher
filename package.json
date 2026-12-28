@@ -1,0 +1,28 @@
+{
+  "name": "dispecer",
+  "version": "2.10.1",
+  "private": true,
+  "description": "All your coding agent sessions (Claude Code, Codex, Copilot, Antigravity) in one local window",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "open": "node lib/service.mjs open",
+    "key": "node lib/service.mjs key",
+    "key:new": "node lib/service.mjs key:new",
+    "service:on": "node lib/service.mjs on",
+    "service:off": "node lib/service.mjs off",
+    "service:restart": "node lib/service.mjs restart",
+    "service:status": "node lib/service.mjs status",
+    "test": "node --test test/*.test.mjs",
+    "guard": "node scripts/guard.mjs all",
+    "setup": "git config core.hooksPath .githooks && chmod +x .githooks/*"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0"
+  }
+}

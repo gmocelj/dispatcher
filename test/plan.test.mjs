@@ -1,0 +1,5 @@
+import { folder, put, HOME } from './helper.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+const P = await import('../lib/plan.mjs'), T = '# A\r\n- [ ] first\r\n## B\n```\n- [ ] not an item\n```\n* [x] two\n  - [ ] under\n## B\n- [ ] same\n- [ ] same\n## Empty\ntext\n';
+test('phases and items', () => { const p = P.parse(T); assert.deepEqual(p.map(x => x.key), ['A', 'B', 'B #2']); assert.equal(p[1].items[1].depth, 1); });
+test('ticking changes one character pair', () => { const f = put(HOME + '/p/PLAN.md', T); P.tick(f, { line: 1, text: 'first', done: true }); assert.equal(fs.readFileSync(f, 'utf8'), T.replace('[ ] first', '[x] first')); assert.throws(() => P.tick(f, { line: 1, text: 'gone', done: true })); });
+test('a plan outside the project is refused, also through a link', () => { const d = folder('q'); put(HOME + '/out.md', 'x'); fs.symlinkSync(HOME + '/out.md', d + '/link.md'); for (const f of ['../out.md', 'link.md', 'plan.txt']) assert.throws(() => P.locate({ folders: [d] }, f), f); });

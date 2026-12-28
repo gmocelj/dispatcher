@@ -1,0 +1,14 @@
+// Stand-in for Codex: speaks the import part of its app-server protocol and otherwise prints its arguments.
+import fs from 'node:fs'; import readline from 'node:readline';
+const a = process.argv.slice(2); if (a.includes('--help')) { console.log('--no-daemon'); process.exit(); }
+if (a[0] !== 'app-server') { console.log('ARGS ' + JSON.stringify(a)); process.stdin.resume(); } else {
+  const say = o => console.log(JSON.stringify(o));
+  readline.createInterface({ input: process.stdin }).on('line', l => {
+    const m = JSON.parse(l); if (m.method === 'initialize') say({ id: m.id, result: {} });
+    if (m.method === 'externalAgentConfig/import') {
+      const s = m.params.migrationItems[0].details.sessions[0], inside = s.path.startsWith(process.env.HOME + '/.claude/projects/'), text = inside ? fs.readFileSync(s.path, 'utf8') : ''; say({ id: m.id, result: { importId: 'x' } });
+      fs.mkdirSync(process.env.CODEX_HOME, { recursive: true }); fs.writeFileSync(process.env.CODEX_HOME + '/imported.jsonl', text);
+      const fail = !inside || text.includes('REFUSE'); say({ method: 'externalAgentConfig/import/completed', params: { itemTypeResults: [{ itemType: 'SESSIONS', successes: fail ? [] : [{ target: '01a2be10-187a-7f20-92ee-7fc40392f221' }], failures: fail ? [{ message: 'not detected' }] : [] }] } });
+    }
+  });
+}

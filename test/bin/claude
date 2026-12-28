@@ -1,0 +1,12 @@
+// Stand-in for Claude Code: answers `agents`, and with a prompt that starts with EDIT it asks for permission through the hook.
+import fs from 'node:fs'; import { spawn } from 'node:child_process';
+const a = process.argv.slice(2);
+if (a[0] === 'agents') { let t = '[]'; try { t = fs.readFileSync(process.env.HOME + '/agents.json', 'utf8'); } catch {} console.log(t); process.exit(); }
+console.log('ARGS ' + JSON.stringify(a)); const at = a.indexOf('--settings'), hooks = at < 0 ? null : JSON.parse(a[at + 1]).hooks;
+const call = (event, p) => new Promise(ok => { const h = hooks[event][0].hooks[0], c = spawn(h.command, h.args, { stdio: ['pipe', 'pipe', 'inherit'] }); let o = ''; c.stdout.on('data', d => { o += d; }); c.on('close', () => ok(o)); c.stdin.end(JSON.stringify(p)); });
+if (a[0]?.startsWith('EDIT ')) {
+  const file = a[0].slice(5), before = fs.readFileSync(file, 'utf8'), p = { tool_name: 'Write', tool_input: { file_path: file, content: before.replace('line 3\n', 'line 3 NEW\n').replace('line 30\n', 'line 30 NEW\n') } };
+  const d = JSON.parse(await call('PermissionRequest', p) || '{}').hookSpecificOutput?.decision; console.log('DECISION ' + JSON.stringify(d));
+  if (d?.behavior === 'allow') { const i = d.updatedInput || p.tool_input; fs.writeFileSync(file, i.content); console.log('AFTER ' + await call('PostToolUse', { tool_name: 'Write', tool_input: i })); }
+}
+console.log('READY'); process.stdin.resume();

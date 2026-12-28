@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispečer</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1b2625">
+<link rel="stylesheet" href="/xterm.css"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside id="rail" aria-label="Sesije i projekti">
+  <div class="railtop"><button id="brand" title="Početna"><img src="/icon.svg" alt="" width="26" height="26">Dispečer</button><button id="new" class="solid">Nova sesija</button></div>
+  <button id="find"><span>Traži sesije, projekte i razgovore</span><kbd>⌘K</kbd></button>
+  <button id="next" hidden></button>
+  <div class="tabs" role="tablist" aria-label="Prikaz liste"><button role="tab" id="tab-s">Sesije</button><button role="tab" id="tab-p">Projekti</button></div>
+  <nav id="list"></nav>
+  <div class="railfoot"><button data-go="work">U toku</button><button data-go="schedule">Raspored</button><button data-go="stats">Statistika</button><button data-go="settings">Podešavanja</button><button data-go="guide" title="Uputstvo" aria-label="Uputstvo">?</button></div>
+</aside>
+<div class="grip" data-for="rail"></div>
+<main>
+  <div id="error" role="alert" hidden></div>
+  <div id="restore" hidden><span></span><button id="r-yes" class="solid">Vrati ih</button><button id="r-no">Ne treba</button></div>
+  <header id="head"></header>
+  <section id="stage"></section>
+</main>
+<div class="grip" data-for="panel" hidden></div>
+<aside id="panel" aria-label="Izmene, fajlovi i komande" hidden><div class="tabs" role="tablist" id="ptabs"></div><div id="pbody"></div></aside>
+<dialog id="dlg"></dialog>
+<dialog id="pal" aria-label="Brza pretraga"><input id="palq" type="text" role="combobox" aria-expanded="true" aria-controls="palr" autocomplete="off" spellcheck="false" placeholder="Upiši naziv, radnju ili reč iz razgovora"><div id="palr" role="listbox"></div></dialog>
+<div id="menu" role="menu" hidden></div><div id="toast" role="status" hidden></div>
+<script src="/xterm.js"></script><script src="/fit.js"></script><script type="module" src="/main.js"></script>
+</body></html>

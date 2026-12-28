@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- Split-flap D: the whole icon is one departure-board tile -->
+<defs>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc552"/><stop offset="1" stop-color="#f3ae35"/></linearGradient>
+<linearGradient id="u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98c1c"/><stop offset=".25" stop-color="#f0a92f"/><stop offset="1" stop-color="#f7b941"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="d" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".35"/></filter>
+<clipPath id="c"><path d="M100 320C100 160 160 100 320 100H704C864 100 924 160 924 320V704C924 864 864 924 704 924H320C160 924 100 864 100 704Z"/></clipPath>
+<clipPath id="h"><path d="M0 0H1024V496H0Z"/></clipPath>
+<clipPath id="l"><path d="M0 528H1024V1024H0Z"/></clipPath>
+<path id="D" fill-rule="evenodd" d="M260 212H516C694 212 786 330 786 512S694 812 516 812H260ZM432 366V658H504C578 658 608 604 608 512S578 366 504 366Z"/>
+</defs>
+<path d="M100 320C100 160 160 100 320 100H704C864 100 924 160 924 320V704C924 864 864 924 704 924H320C160 924 100 864 100 704Z" fill="#e59a28" filter="url(#d)"/>
+<g clip-path="url(#c)">
+<path d="M0 0H1024V496H0Z" fill="url(#t)"/>
+<path d="M0 528H1024V1024H0Z" fill="url(#u)"/>
+<use href="#D" fill="#151e1d" clip-path="url(#h)"/>
+<use href="#D" fill="#0b1110" clip-path="url(#l)"/>
+<path d="M0 496H1024V528H0Z" fill="#0b1110"/><path d="M0 528H1024V536H0Z" fill="#ffe0a0" opacity=".55"/><rect x="80" y="448" width="64" height="128" rx="16" fill="#0b1110"/><rect x="880" y="448" width="64" height="128" rx="16" fill="#0b1110"/>
+</g>
+<path d="M100 320C100 160 160 100 320 100H704C864 100 924 160 924 320V704C924 864 864 924 704 924H320C160 924 100 864 100 704Z" fill="none" stroke="url(#r)" stroke-width="10" clip-path="url(#c)"/>
+</svg>

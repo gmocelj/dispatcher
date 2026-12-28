@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dispečer: all coding agent sessions in one window.
+// Dispatcher: all coding agent sessions in one window.
 // Does not read the Keychain or .credentials.json, and sends nothing out of this computer.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -95,9 +95,9 @@ server.requestTimeout = 0; // a review may wait for hours
 server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is taken. Another port: PORT=${PORT + 1} npm start` : e.message); process.exit(1); });
 
 // two servers over the same data would fight for the terminals
-const PID = path.join(DATA, 'server.pid'), SERVICE = !!process.env.DISPECER_SERVICE;
-const other = Number(fs.existsSync(PID) && fs.readFileSync(PID, 'utf8'));
-if (other && other !== process.pid) { let cmd = ''; try { cmd = execFileSync('ps', ['-o', 'command=', '-p', String(other)], { encoding: 'utf8' }); } catch {} if (/server\.mjs|service-run\.mjs/.test(cmd)) { console.error('Dispečer is already running. Open it: npm run open'); process.exit(1); } }
+const PID = path.join(DATA, 'server.pid'), SERVICE = !!process.env.DISPATCHER_SERVICE;
+let other = 0; try { other = Number(fs.readFileSync(PID, 'utf8')); } catch {}
+if (other && other !== process.pid) { let cmd = ''; try { cmd = execFileSync('ps', ['-o', 'command=', '-p', String(other)], { encoding: 'utf8' }); } catch {} if (/server\.mjs|service-run\.mjs/.test(cmd)) { console.error('Dispatcher is already running. Open it: npm run open'); process.exit(1); } }
 fs.writeFileSync(PID, String(process.pid), { mode: 0o600 });
 if (SERVICE) try { const f = fs.openSync(path.join(DATA, 'service.log'), 'r+'); try { if (fs.fstatSync(f).size > 1e6) fs.ftruncateSync(f); } finally { fs.closeSync(f); } } catch {}
 
@@ -109,8 +109,8 @@ await new Promise(ok => {
 });
 server.listen(PORT, '127.0.0.1', () => {
   const url = `http://localhost:${PORT}/#${TOKEN}`;
-  if (SERVICE) console.log(new Date().toISOString() + ' Dispečer is running on port ' + PORT); // the key stays out of the log
-  else console.log(`\nDispečer is running.\n${url}\n\nThe link contains your local key, do not share it. Ctrl+C stops only Dispečer, open sessions keep working.\n`);
+  if (SERVICE) console.log(new Date().toISOString() + ' Dispatcher is running on port ' + PORT); // the key stays out of the log
+  else console.log(`\nDispatcher is running.\n${url}\n\nThe link contains your local key, do not share it. Ctrl+C stops only Dispatcher, open sessions keep working.\n`);
   if (process.platform === 'darwin' && !process.env.NO_OPEN) openPage(url);
   setTimeout(() => reopen().catch(console.error), 1500);
 });

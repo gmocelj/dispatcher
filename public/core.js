@@ -11,14 +11,14 @@ export const TOKEN = token;
 if (token) document.querySelector('link[rel=manifest]').href = '/manifest.webmanifest?k=' + token;
 addEventListener('hashchange', () => { if (/^#[0-9a-f]{64}$/.test(location.hash)) location.reload(); }); // link with the key opened in a tab that is already here
 export function askKey() {
-  form('Connect this window', [{ name: 'k', label: 'Key', required: true, help: 'In a terminal, in the Dispečer folder, run: npm run key. The key is copied by itself, so paste it here.' }], 'Connect', async v => { const k = /[0-9a-f]{64}/.exec(v.k)?.[0]; if (!k) throw new Error('This is not a key. Run npm run key and paste what it copied.'); store.set('key', k); location.reload(); });
+  form('Connect this window', [{ name: 'k', label: 'Key', required: true, help: 'In a terminal, in the Dispatcher folder, run: npm run key. The key is copied by itself, so paste it here.' }], 'Connect', async v => { const k = /[0-9a-f]{64}/.exec(v.k)?.[0]; if (!k) throw new Error('This is not a key. Run npm run key and paste what it copied.'); store.set('key', k); location.reload(); });
 }
 
 export const S = { rev: '', sessions: [], tools: ['claude'], projects: [], reviews: [], templates: [], schedules: [], settings: {}, home: '', restorable: 0, view: null, tab: store.get('tab', 's'), terms: new Map(), ui: { theme: 'auto', termTheme: 'dark', font: 13, ...store.get('ui', {}) } };
 export const bus = { render() {}, refresh() {}, go() {} }; // filled in by main.js
 
 export async function api(name, body = {}) {
-  let r; try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'x-token': TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Dispečer is not responding. Check that it is running.'); }
+  let r; try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'x-token': TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Dispatcher is not responding. Check that it is running.'); }
   const o = await r.json(); if (!r.ok) throw new Error(o.error || 'Error.'); return o;
 }
 export const act = (name, body, done) => api(name, body).then(async r => { await bus.refresh(); if (done) toast(done); return r; }, e => { toast(e.message); });

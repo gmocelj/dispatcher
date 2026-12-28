@@ -61,12 +61,12 @@ async function load() {
     const o = await api('overview', { rev: S.rev });
     if (o.sessions) {
       Object.assign(S, o); status(o.error || ''); $('#restore').hidden = !o.restorable; $('#restore span').textContent = 'Sessions left open from last time: ' + o.restorable + '.';
-      const n = S.sessions.filter(s => s.group === 'waiting').length; document.title = (n ? '(' + n + ') ' : '') + 'Dispečer'; try { n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.(); } catch {}
+      const n = S.sessions.filter(s => s.group === 'waiting').length; document.title = (n ? '(' + n + ') ' : '') + 'Dispatcher'; try { n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.(); } catch {}
       if (prev && 'Notification' in window && Notification.permission === 'granted') for (const s of S.sessions) {
         const p = prev.get(s.key), done = p === 'busy' && s.group === 'idle', watching = document.hasFocus() && s.term && S.view?.id === s.term; if (watching) continue; // no notification for what you are already looking at
         if ((s.group === 'waiting' && p !== 'waiting') || done) { const x = new Notification(base(s.cwd) + (done ? s.limit ? ': stopped, the limit is used up' : ': done' : ': waiting for you'), { body: s.title, tag: s.key }); x.onclick = () => { window.focus(); goSession(s); x.close(); }; }
       }
-      for (const n of S.notes || []) if (!told.has(n.id)) { told.add(n.id); if (!firstLoad) { toast(n.text); if ('Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) new Notification('Dispečer', { body: n.text, tag: n.id }); } } firstLoad = false;
+      for (const n of S.notes || []) if (!told.has(n.id)) { told.add(n.id); if (!firstLoad) { toast(n.text); if ('Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) new Notification('Dispatcher', { body: n.text, tag: n.id }); } } firstLoad = false;
       prev = new Map(S.sessions.map(s => [s.key, s.group]));
     }
     bus.render();
@@ -92,6 +92,6 @@ for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => bus.go
 $('#r-yes').onclick = async () => { $('#r-yes').disabled = true; await act('restore', size()); $('#r-yes').disabled = false; }; $('#r-no').onclick = () => act('forget');
 document.documentElement.dataset.theme = S.ui.theme === 'auto' ? (lightPage() ? 'light' : 'dark') : S.ui.theme;
 const applyTheme = () => { document.documentElement.dataset.theme = lightPage() ? 'light' : 'dark'; restyle(); }; bus.theme = applyTheme; matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); applyTheme();
-if (!TOKEN) { status('This window is not connected to Dispečer yet.'); askKey(); }
+if (!TOKEN) { status('This window is not connected to Dispatcher yet.'); askKey(); }
 else { bus.refresh().then(() => { if (store.get('panel', false)) togglePanel(true); }); stream(status); setInterval(() => bus.refresh(), 2500); }
-Object.assign(window, { dispecer: { S, bus } }); // for tests and the console
+Object.assign(window, { dispatcher: { S, bus } }); // for tests and the console

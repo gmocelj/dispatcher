@@ -13,8 +13,8 @@ export const HOME = fs.realpathSync(fs.mkdtempSync(path.join(process.platform ==
 process.on('exit', () => fs.rmSync(HOME, { recursive: true, force: true }));
 export const BIN = path.join(HOME, 'bin'), DATA = path.join(HOME, 'data');
 fs.mkdirSync(BIN); for (const f of fs.readdirSync(path.join(ROOT, 'test/bin'))) { fs.writeFileSync(path.join(BIN, f), `#!/bin/sh\nexec "${process.execPath}" "${path.join(ROOT, 'test/bin', f)}" "$@"\n`, { mode: 0o755 }); }
-for (const k of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'COPILOT_HOME', 'DISPECER_SERVICE', 'DISPECER_HOOK_KEY', 'DISPECER_HOOK_PORT']) delete process.env[k];
-Object.assign(process.env, { HOME, DISPECER_DATA: DATA, NO_OPEN: '1', PATH: BIN + ':' + process.env.PATH, SHELL: '/bin/sh', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' });
+for (const k of ['CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'COPILOT_HOME', 'DISPATCHER_SERVICE', 'DISPATCHER_HOOK_KEY', 'DISPATCHER_HOOK_PORT']) delete process.env[k];
+Object.assign(process.env, { HOME, DISPATCHER_DATA: DATA, NO_OPEN: '1', PATH: BIN + ':' + process.env.PATH, SHELL: '/bin/sh', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' });
 
 export const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 export async function until(f, what, ms = 15000) { const end = Date.now() + ms; for (;;) { const v = await f(); if (v) return v; if (Date.now() > end) throw new Error('Timed out: ' + what); await sleep(100); } }

@@ -1,6 +1,6 @@
 {
-  "name": "dispecer",
-  "version": "2.11.0",
+  "name": "dispatcher",
+  "version": "3.0.0",
   "private": true,
   "description": "All your coding agent sessions (Claude Code, Codex, Copilot, Antigravity) in one local window",
   "license": "MIT",

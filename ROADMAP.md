@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 2.11.0
+Current version: 3.0.0
 
 ## 1. Still to verify
 
@@ -10,7 +10,7 @@ Current version: 2.11.0
 
 ## 2. Finish the current scope
 
-- [x] Sessions survive when Dispečer is closed, restarted or updated (2.3.0). Decided: a macOS service instead of Docker, because Docker has no
+- [x] Sessions survive when Dispatcher is closed, restarted or updated (2.3.0). Decided: a macOS service instead of Docker, because Docker has no
   access to the Mac `claude`, its sign-in, or sessions open in VS Code and Terminal
 - [x] Project plan with phases: start each phase as its own session and follow its progress
 - [x] Copy a session from a chosen message (Claude, from any answer)
@@ -38,11 +38,11 @@ Rule for all agents: never read sign-in files (for example `~/.gemini/oauth_cred
 
 ## 4. Subagents and workflows
 
-- [x] Research in a subagent with one click: type only the question, Dispečer sends it to the session as a subagent task; the result returns to the same session
+- [x] Research in a subagent with one click: type only the question, Dispatcher sends it to the session as a subagent task; the result returns to the same session
 - [x] Show dynamic workflows that are running: name, step progress (for example 1/3), duration and tokens, on the session strip and in one overview for all sessions
 - [x] Show running subagents of each session the same way
 
-## 5. Guide inside Dispečer
+## 5. Guide inside Dispatcher
 
 - [x] "Guide" page in the app, searchable from `⌘K`
 - [x] Topics: moving a session from another terminal, waiting sessions, review before write, projects and plans with phases, workflows and subagents, copies, schedule, Dock and key, the service
@@ -66,5 +66,6 @@ Claude resumes a session file written in its own format (not an official feature
 
 - [x] Tests with invented data, checks before commit and push, and the same checks on GitHub (2.10.1)
 - [x] The interface, the guide and the comments in English (2.11.0)
+- [x] New name in English: Dispatcher, before it was Dispečer (3.0.0)
 - [ ] Limits of all agents in one place, with a warning before one is used up
 - [ ] "Waiting for you" also when an agent asks whether to trust a folder

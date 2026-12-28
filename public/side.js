@@ -25,7 +25,7 @@ export async function move(s) {
   toast('Moving…'); try { const t = await api('move', { id: s.sessionId, ...size() }); adopt(t); await bus.refresh(); bus.go({ type: 'term', id: t.id }); toast('The session is moved. You can close the old terminal window.'); } catch (e) { toast(e.message); bus.refresh(); }
 }
 export const canWait = s => s.external && s.tool === 'claude' && s.group !== 'past' && !!s.sessionId && (s.moving || s.group !== 'idle');
-export const waitMove = s => s.moving ? act('moveLater', { id: s.sessionId, cancel: true }, 'Canceled. The session stays where it is.') : confirm('Move “' + s.title + '” here as soon as it finishes?\n\nDispečer waits for the session and its subagents to finish, then closes it in the old terminal and opens it here. Text you start there but do not send is lost.') && act('moveLater', { id: s.sessionId, ...size() }, 'It will be moved when it finishes.');
+export const waitMove = s => s.moving ? act('moveLater', { id: s.sessionId, cancel: true }, 'Canceled. The session stays where it is.') : confirm('Move “' + s.title + '” here as soon as it finishes?\n\nDispatcher waits for the session and its subagents to finish, then closes it in the old terminal and opens it here. Text you start there but do not send is lost.') && act('moveLater', { id: s.sessionId, ...size() }, 'It will be moved when it finishes.');
 // continue the same conversation in another agent; the original stays as it is
 const INTO = { claude: 'Claude', codex: 'Codex', agy: 'Antigravity' }, FIRM = { claude: 'Anthropic', codex: 'OpenAI', agy: 'Google' };
 export const carryTo = s => s.sessionId && s.cwd && !s.background && s.group !== 'busy' && s.tool !== 'antigravity' ? Object.keys(INTO).filter(t => t !== s.tool && S.tools.includes(t)) : [];
@@ -56,7 +56,7 @@ export function sessionMenu(s, x, y) {
     s.sessionId && s.tool === 'claude' && !s.background && ['Copy the conversation', () => run({ mode: 'fork', id: s.sessionId })],
     ...carryTo(s).map(t => [carryName(t), () => carry(s, t)]),
     s.sessionId && [s.pinned ? 'Unpin' : 'Pin to the top', () => set({ pinned: !s.pinned })],
-    s.sessionId && ['Rename', () => form('Rename session', [{ name: 'name', label: 'Name', value: s.title, help: 'Changes only in Dispečer. An empty field restores the original name.' }], 'Save', v => act('session', { id: s.sessionId, name: v.name }))],
+    s.sessionId && ['Rename', () => form('Rename session', [{ name: 'name', label: 'Name', value: s.title, help: 'Changes only in Dispatcher. An empty field restores the original name.' }], 'Save', v => act('session', { id: s.sessionId, name: v.name }))],
     s.sessionId && s.group === 'past' && [s.archived ? 'Restore from archive' : 'Archive', () => set({ archived: !s.archived })],
     s.term && ['Close terminal', () => closeTerm(S.terms.get(s.term))],
     p?.tracks?.length && 'Track', ...(p?.tracks?.length ? [[(s.track ? '' : '✓ ') + 'No track', () => set({ track: null })], ...p.tracks.map(t => [(t.id === s.track ? '✓ ' : '') + t.name, () => set({ track: t.id })])] : []),

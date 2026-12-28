@@ -1,4 +1,4 @@
-# Dispečer
+# Dispatcher
 
 All Claude Code, Codex, GitHub Copilot and Antigravity sessions in one window, with real terminals. For macOS and Linux.
 
@@ -20,9 +20,9 @@ Another port: `PORT=5000 npm start`.
     npm run service:status
     npm run service:off       # stop and remove
 
-Every terminal runs in its own process, separate from Dispečer. Closing the window, stopping Dispečer, a crash or an update does not
-stop sessions; the next start connects to them again. Only closing a terminal in Dispečer, or a Mac restart or logout, ends it. After a restart
-Dispečer reopens the sessions that were open, but an answer that was in progress is lost.
+Every terminal runs in its own process, separate from Dispatcher. Closing the window, stopping Dispatcher, a crash or an update does not
+stop sessions; the next start connects to them again. Only closing a terminal in Dispatcher, or a Mac restart or logout, ends it. After a restart
+Dispatcher reopens the sessions that were open, but an answer that was in progress is lost.
 
 For the Dock: in Safari choose File > Add to Dock, in Chrome choose Install. If the new window asks for a key, run `npm run key` and paste it. If someone may have seen the key, `npm run key:new` replaces it.
 
@@ -36,7 +36,7 @@ For the Dock: in Safari choose File > Add to Dock, in Chrome choose Install. If 
 - **Plan with phases:** a Markdown file in the project; headings are phases, `- [ ]` lines are items. Start each phase as its own session and watch progress as Claude ticks items.
 - **Panel:** changes and commits, stash, merge, rebase, files with editing and highlighting, `CLAUDE.md` and memory, branch history (right click a commit for more), worktrees, commands from `.vscode/tasks.json` and `package.json`.
 - **In progress:** running dynamic workflows and subagents of every Claude session, with phase, agents, duration and output tokens; open any agent to read along. `⌘I` sends a question to a subagent.
-- **Schedule:** a task that starts daily, hourly, or every 30 or 15 minutes while Dispečer is running.
+- **Schedule:** a task that starts daily, hourly, or every 30 or 15 minutes while Dispatcher is running.
 - **Statistics:** token usage computed from conversations on this computer.
 
 The app has its own guide: `?` in the lower left corner, or search for a topic with `⌘K`.
@@ -57,8 +57,8 @@ The app has its own guide: `?` in the lower left corner, or search for a topic w
 
 ## Review before write
 
-It works for sessions started or resumed in Dispečer, in permission modes where Claude asks. It adds hooks with `--settings` for that
-session only; your Claude settings are not changed. If Dispečer is not reachable, the normal question in the terminal stays.
+It works for sessions started or resumed in Dispatcher, in permission modes where Claude asks. It adds hooks with `--settings` for that
+session only; your Claude settings are not changed. If Dispatcher is not reachable, the normal question in the terminal stays.
 Turn it off in Settings.
 
 ## Agents
@@ -79,10 +79,14 @@ Subagent conversations are left out of the list and counted only in statistics. 
 - Reads `~/.claude/projects`, `~/.claude/plans`, `~/.codex/sessions`, `~/.copilot/session-state`, `~/.gemini` (conversations and plans), VS Code `chatSessions`, the output of `claude agents --json --all`, and folders you open.
 - Does not read the Keychain, `.credentials.json`, `auth.json` or `oauth_creds.json`. `claude` and `codex` handle sign-in themselves.
 - Sends nothing to the internet itself. A conversation continued in another agent goes to the company of that agent, after you have seen the text. `claude`, `codex`, `git push/pull/fetch` and your commands work as in a normal terminal.
-- Listens only on this computer (127.0.0.1 and ::1) and requires the key from `~/.dispecer/token`.
+- Listens only on this computer (127.0.0.1 and ::1) and requires the key from `~/.dispatcher/token`.
 - No automatic updates. Two libraries, both for the terminal display, with locked versions and integrity checks.
 
-Your data is in `~/.dispecer`. Dispečer never changes conversations; a copy from an earlier answer, or a conversation continued in another agent, is a new one. Antigravity has no import, so it reads the conversation from a private file in `~/.dispecer/carry`; such files are removed after 30 days, at a later transfer.
+Your data is in `~/.dispatcher`. Dispatcher never changes conversations; a copy from an earlier answer, or a conversation continued in another agent, is a new one. Antigravity has no import, so it reads the conversation from a private file in `~/.dispatcher/carry`; such files are removed after 30 days, at a later transfer.
+
+## Coming from Dispečer 2.x
+
+The app was called Dispečer. Before you update, run `npm run service:off`; after it, `mv ~/.dispecer ~/.dispatcher` and `npm run service:on`. Open sessions keep working.
 
 ## Development
 
@@ -99,4 +103,4 @@ Report security problems as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE). Dispečer is an independent project, not connected with Anthropic, OpenAI, GitHub or Google.
+[MIT](LICENSE). Dispatcher is an independent project, not connected with Anthropic, OpenAI, GitHub or Google.

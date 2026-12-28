@@ -129,11 +129,11 @@ export async function stream(status) {
             bus.render(); bus.refresh();
           } else if (m.type === 'review') bus.refresh();
           else if (m.type === 'closed') drop(m.id);
-          else if (m.type === 'ready') { ready = true; if (S.version && S.version !== m.version) { S.stale = 'Dispečer was updated to version ' + m.version + '.'; status(S.stale); } S.version ||= m.version; for (const [id, t] of [...S.terms]) got.has(id) ? t.x.write('', () => { t.replay = false; nudge(t); }) : drop(id); }
+          else if (m.type === 'ready') { ready = true; if (S.version && S.version !== m.version) { S.stale = 'Dispatcher was updated to version ' + m.version + '.'; status(S.stale); } S.version ||= m.version; for (const [id, t] of [...S.terms]) got.has(id) ? t.x.write('', () => { t.replay = false; nudge(t); }) : drop(id); }
         }
       }
     } catch (e) { if (!(e instanceof TypeError)) console.error(e); }
-    status('The connection to Dispečer is lost. Open sessions keep working. As soon as Dispečer is back, the page connects by itself.');
+    status('The connection to Dispatcher is lost. Open sessions keep working. As soon as Dispatcher is back, the page connects by itself.');
     await new Promise(r => setTimeout(r, 1500));
   }
 }

@@ -2,8 +2,8 @@
 useDefault = true
 
 [[rules]]
-id = "dispecer-key"
-description = "64 hex characters: the key of a local Dispečer, or another key"
+id = "dispatcher-key"
+description = "64 hex characters: the key of a local Dispatcher, or another key"
 regex = '''(?i)\b[0-9a-f]{64}\b'''
 
   [[rules.allowlists]]

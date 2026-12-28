@@ -1,4 +1,4 @@
-"""Holds one terminal (PTY) and keeps it alive without Dispecer. Standard library only.
+"""Holds one terminal (PTY) and keeps it alive without Dispatcher. Standard library only.
 argv: socket cwd rows cols command [args...]
 Frames in both directions: [1B type][4B length][data]
 in:  D input, R "rows cols", K close (hang up, then kill after 5 s)

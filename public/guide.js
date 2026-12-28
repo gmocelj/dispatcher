@@ -1,6 +1,6 @@
 // The guide inside the app. Topics are Markdown, shown by the page and found by the palette (⌘K).
 export const GUIDE = [
-  { id: 'start', title: 'First steps', keys: 'start begin how', md: `Dispečer shows all your sessions in one place: which one waits for you, which one works and which one is idle.
+  { id: 'start', title: 'First steps', keys: 'start begin how', md: `Dispatcher shows all your sessions in one place: which one waits for you, which one works and which one is idle.
 
 1. **Look at the list on the left.** A yellow session waits for you, a blue one works, a green one is idle.
 2. **Click a session** to open it. Sessions from other terminals are read only until you move them.
@@ -10,10 +10,10 @@ export const GUIDE = [
 The most useful shortcuts: \`⌘J\` goes to the next session that waits for you, and \`⌘K\` finds anything.` },
   { id: 'move', title: 'Moving a session from another terminal', keys: 'move take over other terminal vscode bg exit', md: `A session marked “other terminal” is open in VS Code or Terminal.
 
-- **If it is idle:** open it and click **Move here**. Dispečer closes it there and continues the same conversation here.
-- **If it works:** click **Move when done**. Dispečer waits until the session and its subagents finish, then moves it. The same button cancels.
+- **If it is idle:** open it and click **Move here**. Dispatcher closes it there and continues the same conversation here.
+- **If it works:** click **Move when done**. Dispatcher waits until the session and its subagents finish, then moves it. The same button cancels.
 
-Text you started there but did not send is lost. If a dev server or something similar was started from the session, Dispečer warns you, and in an automatic move it does not move the session but tells you.
+Text you started there but did not send is lost. If a dev server or something similar was started from the session, Dispatcher warns you, and in an automatic move it does not move the session but tells you.
 
 After the move you can close the old terminal window. Do not open the same session in two places.` },
   { id: 'waiting', title: 'When a session waits for you', keys: 'wait permission notification yellow', md: `A session waits when Claude asks for permission or asks a question. It is then at the top of the list, in yellow, and the number is also in the window title.
@@ -29,7 +29,7 @@ After the move you can close the old terminal window. Do not open the same sessi
 - **Accept everything in this session** means it will not ask about file edits again until the session ends.
 - **I will answer in the terminal** gives the question back to the terminal.
 
-It works for Claude sessions started or continued in Dispečer, and only in modes where Claude asks. In automatic mode there is nothing to review in advance; look at the changes in the panel, under **Changes**.` },
+It works for Claude sessions started or continued in Dispatcher, and only in modes where Claude asks. In automatic mode there is nothing to review in advance; look at the changes in the panel, under **Changes**.` },
   { id: 'panel', title: 'Panel: changes, files, git', keys: 'git commit push branch worktree files commands stash merge', md: `\`⌘E\` opens the panel next to the terminal.
 
 - **Changes:** what was changed, commit, push and pull. Under **More** are stash, merge, rebase and deleting a branch.
@@ -80,17 +80,17 @@ When an agent stops because its limit is used up, this is offered by itself abov
 
 **Not carried over:** results of commands, permissions, running processes and subagents.
 
-Antigravity has no import, so it reads the conversation from a file. That file is in \`~/.dispecer/carry\` and is deleted after 30 days, at a later transfer.
+Antigravity has no import, so it reads the conversation from a file. That file is in \`~/.dispatcher/carry\` and is deleted after 30 days, at a later transfer.
 
 The original stays unchanged, and the new session has a link to it. Do not let both change the same files at the same time. The conversation is sent to the company of the new agent.` },
   { id: 'schedule', title: 'Scheduled tasks', keys: 'schedule automatic time', md: `A scheduled task opens a new Claude session with your prompt at the chosen time: once a day, every hour, or every 30 or 15 minutes.
 
 The Mac has to be awake. For frequent tasks a new session replaces the previous one when it finishes.` },
-  { id: 'background', title: 'Background, Dock and key', keys: 'service dock key restart stop npm safari chrome', md: `Dispečer can run as a service that starts when you log in to the Mac: \`npm run service:on\` in its folder. Sessions keep working when you close the window or update Dispečer. Only **Close** on a terminal ends them, or shutting down the Mac and logging out. After that Dispečer reopens the sessions that were open.
+  { id: 'background', title: 'Background, Dock and key', keys: 'service dock key restart stop npm safari chrome', md: `Dispatcher can run as a service that starts when you log in to the Mac: \`npm run service:on\` in its folder. Sessions keep working when you close the window or update Dispatcher. Only **Close** on a terminal ends them, or shutting down the Mac and logging out. After that Dispatcher reopens the sessions that were open.
 
 **Dock:** in Safari choose File → Add to Dock, in Chrome install the page as an app.
 
-**The key** protects the terminals from other programs and web sites. If a window asks for it, run this in the Dispečer folder and paste it:
+**The key** protects the terminals from other programs and web sites. If a window asks for it, run this in the Dispatcher folder and paste it:
 
 \`\`\`
 npm run key
@@ -98,7 +98,7 @@ npm run key
 
 Do not share the key with anyone. If someone may have seen it, \`npm run key:new\` replaces it.
 
-**If Dispečer does not respond:**
+**If Dispatcher does not respond:**
 
 \`\`\`
 npm run service:restart

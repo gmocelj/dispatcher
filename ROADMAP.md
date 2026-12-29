@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 3.1.0
+Current version: 3.1.1
 
 ## 1. Still to verify
 
@@ -68,7 +68,9 @@ Claude resumes a session file written in its own format (not an official feature
 - [x] The interface, the guide and the comments in English (2.11.0)
 - [x] New name in English: Dispatcher, before it was Dispečer (3.0.0)
 - [x] Limits of Claude and Codex in one place, with a warning before one is used up; Copilot and Antigravity do not record theirs (3.1.0)
-- [x] "Waiting for you" also when an agent asks whether to trust a folder (3.1.0; checked with Claude, Copilot and Antigravity)
+- [x] "Waiting for you" also when an agent asks whether to trust a folder (3.1.0; checked with Claude, Codex, Copilot and Antigravity)
 - [x] Warning when two active sessions change the same file (3.1.0)
 - [x] Today: what was done, what stopped and what needs you (3.1.0)
 - [x] Demo with invented data, pictures and a contributing guide (3.1.0)
+- [x] A separate git worktree also for Codex, Copilot and Antigravity, and a hint when a session is already open in the folder (3.1.1; checked with Codex)
+- [x] After a restart of Dispatcher the history is drawn at its own size, without repeated copies of the screen (3.1.1)

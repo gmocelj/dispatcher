@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.2
+
+- In a narrow window the title of a session stays readable: the buttons move below it.
+
 ## 3.3.1
 
 - Small fixes in the tests and in the checks on GitHub. Nothing changes in the app.

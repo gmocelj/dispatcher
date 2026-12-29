@@ -11,7 +11,8 @@ import { StringDecoder } from 'node:string_decoder';
 import { Bad, openPage } from './lib/util.mjs';
 import { DATA } from './lib/store.mjs';
 import { terms, clients, info, adopt, replay } from './lib/terminals.mjs';
-import { API, reopen } from './lib/api.mjs';
+import { API, reopen, onClick } from './lib/api.mjs';
+import { openWindow } from './lib/clicks.mjs';
 import { request as review } from './lib/review.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -112,6 +113,7 @@ server.listen(PORT, '127.0.0.1', () => {
   if (SERVICE) console.log(new Date().toISOString() + ' Dispatcher is running on port ' + PORT); // the key stays out of the log
   else console.log(`\nDispatcher is running.\n${url}\n\nThe link contains your local key, do not share it. Ctrl+C stops only Dispatcher, open sessions keep working.\n`);
   if (process.platform === 'darwin' && !process.env.NO_OPEN) openPage(url);
+  onClick(() => openWindow(PORT, TOKEN).catch(e => console.error('open', e.message)));
   setTimeout(() => reopen().catch(console.error), 1500);
 });
 const bye = () => { try { if (fs.readFileSync(PID, 'utf8') === String(process.pid)) fs.rmSync(PID); } catch {} process.exit(0); };

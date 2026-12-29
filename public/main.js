@@ -71,7 +71,7 @@ async function load() {
         if ((s.group === 'waiting' && p !== 'waiting') || done) { const x = new Notification(base(s.cwd) + (done ? s.limit ? ': stopped, the limit is used up' : ': done' : ': waiting for you'), { body: s.title, tag: s.key }); x.onclick = () => { window.focus(); goSession(s); x.close(); }; }
       }
       for (const n of S.notes || []) if (!told.has(n.id)) { told.add(n.id); if (!firstLoad) { toast(n.text); if ('Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) new Notification('Dispatcher', { body: n.text, tag: n.id }); } } firstLoad = false;
-      sameFile();
+      sameFile(); jumpTo(o.jump);
       prev = new Map(S.sessions.map(s => [s.key, s.group]));
     }
     bus.render(); warnLimits();
@@ -84,6 +84,8 @@ function sameFile() { // one message for all new conflicts
   const text = '“' + w[0].session.title.slice(0, 60) + '”: ' + line(w); toast(text);
   if ('Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) { const x = new Notification('Two sessions change the same file', { body: text, tag: w[0].key }); x.onclick = () => { window.focus(); goSession(w[0].session); x.close(); }; }
 }
+// a clicked notification leads to its session, once
+function jumpTo(j) { if (!j || store.get('jump') === j.id) return; store.set('jump', j.id); const s = j.key && S.sessions.find(s => s.key === j.key); if (s) goSession(s); }
 const told = new Set(); let firstLoad = true;
 let lastNext = null;
 function nextWaiting() { const w = S.sessions.filter(s => s.group === 'waiting'); if (!w.length) return toast('No session is waiting for you right now.'); const i = w.findIndex(s => s.key === lastNext), s = w[(i + 1) % w.length]; lastNext = s.key; goSession(s); }

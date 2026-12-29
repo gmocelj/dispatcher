@@ -1,5 +1,5 @@
 // Notifications while no window is open.
-import { HOME } from './helper.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
+import { HOME, ROOT, until, sleep, put } from './helper.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 const { watcher, news, groups, script, can } = await import('../lib/notify.mjs'), row = (key, group, more) => ({ key, group, title: 'T' + key, cwd: HOME + '/shop', ...more });
 test('tests and the demo never notify', () => assert.equal(can, false));
 test('only what is new: starts to wait, or finishes', () => {
@@ -21,4 +21,19 @@ test('silent while a window is open, and right after it closes', async () => {
 test('a title cannot become a command', { skip: process.platform !== 'darwin' }, () => {
   const s = script('a" & (do shell script "echo x") & "', 'b\\" \n end "'), text = s.replace('display notification ', 'return ').replace(' with title ', ' & "|" & ');
   assert.equal(execFileSync('/usr/bin/osascript', ['-'], { input: text, encoding: 'utf8' }).trim(), 'b\\"   end "|a" & (do shell script "echo x") & "');
+});
+const C = await import('../lib/clicks.mjs'), mac = { skip: process.platform !== 'darwin' };
+test('the text of a notice stays on its line', () => assert.equal(C.notice('a\nb', 'c\r\n\u2028d', 80), '80\na b\nc d\n'));
+test('one click is reported once', async () => {
+  let n = 0, t = 0; const d = path.join(HOME, 'clicks'); put(d + '/clicked', ''); const stop = C.listen(() => n++, d, () => t), click = async () => { fs.writeFileSync(d + '/clicked', ''); await until(() => !fs.existsSync(d + '/clicked'), 'taken'); }; assert.ok(!fs.existsSync(d + '/clicked'), 'an old one does not count');
+  await sleep(100); await click(); assert.equal(n, 1); t = 2000; await click(); assert.equal(n, 1); t = 9000; await click(); assert.equal(n, 2); stop();
+});
+test('the helper app is built, signed, and knows neither the key nor the address', mac, async () => { // it is never started here
+  await C.build(path.join(ROOT, 'public/icon-512.png')); execFileSync('/usr/bin/codesign', ['--verify', '--strict', C.APP]); const get = k => execFileSync('/usr/bin/plutil', ['-extract', k, 'raw', '-o', '-', C.APP + '/Contents/Info.plist'], { encoding: 'utf8' }).trim();
+  assert.deepEqual([get('CFBundleIdentifier'), get('LSUIElement')], [C.ID, 'true']); assert.deepEqual(fs.readdirSync(C.DIR).sort(), ['Dispatcher.app', 'version']); assert.doesNotMatch(C.SOURCE, /token|localhost|http/);
+  const at = fs.statSync(C.APP).birthtimeMs; await C.build('missing.png'); assert.equal(fs.statSync(C.APP).birthtimeMs, at, 'built once');
+});
+test('only a Safari web app of this address is opened', mac, async () => {
+  const d = path.join(HOME, 'apps'), app = (n, id, url) => put(`${d}/${n}.app/Contents/Info.plist`, `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${id}</string><key>Manifest</key><dict><key>start_url</key><string>${url}</string></dict></dict></plist>`);
+  app('a', 'com.example.x', 'http://localhost:4777/'); app('b', 'com.apple.Safari.WebApp.1', 'http://localhost:47770/'); assert.equal(await C.dockApp(4777, d), ''); app('c', 'com.apple.Safari.WebApp.2', 'http://localhost:4777/#k'); assert.equal(await C.dockApp(4777, d), d + '/c.app'); assert.equal(await C.dockApp(4777, d + '/none'), '');
 });

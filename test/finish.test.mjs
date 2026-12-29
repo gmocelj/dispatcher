@@ -6,6 +6,7 @@ const look = (cwd, p) => s.api('finishLook', { cwd, path: p }), done = (cwd, p, 
 
 test('commit, merge, close the session, remove the folder and the branch', async () => {
   const r = repo('one'), o = await s.api('open', { mode: 'new', tool: 'codex', cwd: r, worktree: true, prompt: 'Add b', rows: 30, cols: 100 }); made.push(o.id); put(o.cwd + '/b.txt', 'b\n'); put(o.cwd + '/a.txt', 'one\ntwo\nTHREE\n'); put(r + '/mine.txt', 'not committed\n');
+  await until(async () => (await s.screen(o.id)).includes('ARGS'), 'the agent has started'); // its output counts as work for a moment
   await until(async () => (await s.api('overview')).sessions.find(x => x.term === o.id)?.git?.tree, 'the session is known to be in a worktree'); await until(async () => !(await look(r, o.cwd)).block, 'idle');
   const l = await look(o.cwd, o.cwd); assert.deepEqual([l.into, l.files.sort(), l.commits, l.sessions, l.block], ['main', ['a.txt', 'b.txt'], [], ['Add b'], '']);
   await assert.rejects(done(r, o.cwd, { files: 2 }), /commit message/); await assert.rejects(done(r, o.cwd, { files: 1, message: 'x' }), /changed in the meantime/); assert.equal(names(r), 2);

@@ -19,7 +19,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        node: [22, 24]
+        # GitHub often has no free Mac, so the older Node is tried there only once a week
+        node: ${{ github.event_name == 'schedule' && fromJSON('[22, 24]') || fromJSON('[24]') }}
+        include:
+          - os: ubuntu-latest
+            node: 22
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

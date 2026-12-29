@@ -1,6 +1,6 @@
 {
   "name": "dispatcher",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "private": true,
   "description": "All your coding agent sessions (Claude Code, Codex, Copilot, Antigravity) in one local window",
   "license": "MIT",
@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node server.mjs",
     "demo": "node scripts/demo.mjs",
+    "update": "sh install.sh --update",
     "open": "node lib/service.mjs open",
     "key": "node lib/service.mjs key",
     "key:new": "node lib/service.mjs key:new",

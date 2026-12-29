@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 3.2.1
+Current version: 3.2.2
 
 ## 1. Still to verify
 
@@ -78,3 +78,4 @@ Claude resumes a session file written in its own format (not an official feature
 - [x] Finish: commit, merge and remove a separate worktree with one click, with conflicts checked first (3.2.0)
 - [x] Finish also for worktrees that Claude has locked, and scheduled tasks in a separate worktree (3.2.1)
 - [x] A click on a notification opens Dispatcher at that session (3.2.1, turned on in Settings)
+- [x] Setting up with one command and `npm run update` (3.2.2)

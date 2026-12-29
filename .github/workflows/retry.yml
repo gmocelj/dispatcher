@@ -1,0 +1,35 @@
+# GitHub cancels a macOS job when no Mac is free for 15 minutes, and then the checks look failed although nothing ran.
+# This starts such jobs again, up to four times. A test that really failed is never repeated.
+name: Retry without a runner
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] nothing from the repository or a pull request is checked out or run
+    workflows: [Checks]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+jobs:
+  retry:
+    name: Start jobs that got no runner again
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      actions: write # to start the jobs again
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -eu
+          for n in 1 2 3 4; do
+            jobs=$(gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" --jq '.jobs[] | select(.conclusion != "success") | if .conclusion == "cancelled" and (.steps | length) == 0 then "none" else "real" end')
+            [ -n "$jobs" ] || { echo "Everything passed."; exit 0; }
+            case $jobs in *real*) echo "A job really failed, so nothing is repeated."; exit 0 ;; esac
+            echo "No runner was free, attempt $n"
+            gh run rerun "$RUN" --failed
+            sleep 60
+            until [ "$(gh run view "$RUN" --json status --jq .status)" = completed ]; do sleep 30; done
+          done

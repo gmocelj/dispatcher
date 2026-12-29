@@ -7,11 +7,20 @@ One window for all your coding agent sessions: Claude Code, Codex, GitHub Copilo
   <img src="docs/images/main-dark.png" alt="Dispatcher: on the left numbered sessions that wait, work or are idle, on the right the terminal of the chosen session">
 </picture>
 
-## Run
+## Install
 
 Requires Node 22.13+, `python3`, `git` and the Claude Code CLI.
 
-    npm ci --ignore-scripts   # first time only
+    git clone https://github.com/gmocelj/dispatcher ~/dispatcher && sh ~/dispatcher/install.sh
+
+[The script](install.sh) says what is missing, gets the two libraries and, on macOS, turns on the background service and opens the browser. It needs no administrator rights and installs nothing else. Without the service: `sh install.sh --no-service`.
+
+- **Update:** `npm run update` in that folder. Sessions are not interrupted.
+- **Remove:** `npm run service:off`, then delete the folder. Your projects and settings are in `~/.dispatcher`.
+
+## Run from a terminal
+
+    npm ci --ignore-scripts   # first time only, when you did not use the script
     npm start
 
 The browser opens by itself. In Chrome you can install it as a separate app; its icon then shows how many sessions wait for you.
@@ -23,7 +32,7 @@ To look around first, with invented data and without any agent: `npm run demo`.
 
     npm run service:on        # start now and at every login
     npm run open              # open it in the browser
-    npm run service:restart   # after an update; sessions are not interrupted
+    npm run service:restart   # sessions are not interrupted
     npm run service:status
     npm run service:off       # stop and remove
 
@@ -102,7 +111,7 @@ Subagent conversations are left out of the list and counted only in statistics. 
 - Does not read the Keychain, `.credentials.json`, `auth.json` or `oauth_creds.json`. `claude` and `codex` handle sign-in themselves.
 - Sends nothing to the internet itself. A conversation continued in another agent goes to the company of that agent, after you have seen the text. `claude`, `codex`, `git push/pull/fetch` and your commands work as in a normal terminal.
 - Listens only on this computer (127.0.0.1 and ::1) and requires the key from `~/.dispatcher/token`.
-- No automatic updates. Two libraries, both for the terminal display, with locked versions and integrity checks.
+- No automatic updates; only `npm run update` downloads a new version, from GitHub. Two libraries, both for the terminal display, with locked versions and integrity checks.
 
 Your data is in `~/.dispatcher`. Dispatcher never changes conversations; a copy from an earlier answer, or a conversation continued in another agent, is a new one. Antigravity has no import, so it reads the conversation from a private file in `~/.dispatcher/carry`; such files are removed after 30 days, at a later transfer. The Today page keeps shortened last answers in `today-cache.json`, with likely secrets hidden and readable only by you.
 

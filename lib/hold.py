@@ -2,12 +2,13 @@
 argv: socket cwd rows cols command [args...]
 Frames in both directions: [1B type][4B length][data]
 in:  D input, R "rows cols", K close (hang up, then kill after 5 s)
-out: P pid, B recent output (once per connection), D output, X exit code
+out: P pid, S sizes of the recent output ("offset rows cols" per line), B recent output (both once per connection), D output, X exit code
 One client at a time; a new one replaces the old one."""
 import collections, errno, fcntl, os, pty, select, signal, socket, struct, sys, termios, time
 
 sock_path, cwd, rows, cols, cmd = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5:]
 RING, OUT_MAX, KEEP_DEAD = 2 << 20, 4 << 20, 86400
+total, sizes = 0, collections.deque()  # all output so far in bytes, and where in it the size changed
 
 
 def frame(kind, data):
@@ -16,6 +17,9 @@ def frame(kind, data):
 
 def resize(r, c):
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", r, c, 0, 0))
+    if sizes and sizes[-1][0] == total:  # nothing was drawn at the previous size
+        sizes.pop()
+    sizes.append((total, r, c))
 
 
 lst = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -51,11 +55,14 @@ code, dead_at, kill_at, checked = None, 0, 0, 0
 
 
 def emit(data):
-    global ring_size
+    global ring_size, total
     ring.append(data)
     ring_size += len(data)
+    total += len(data)
     while ring_size > RING and len(ring) > 1:
         ring_size -= len(ring.popleft())
+    while len(sizes) > 1 and sizes[1][0] <= total - ring_size:
+        sizes.popleft()
     if conn:
         out.extend(frame(b"D", data))
 
@@ -168,7 +175,9 @@ while True:
         drop()
         conn = c
         conn.setblocking(False)
-        out.extend(frame(b"P", str(pid).encode()) + frame(b"B", b"".join(ring)))
+        start = total - ring_size
+        marks = "\n".join("%d %d %d" % (max(0, at - start), r, c) for at, r, c in sizes)
+        out.extend(frame(b"P", str(pid).encode()) + frame(b"S", marks.encode()) + frame(b"B", b"".join(ring)))
         if code is not None:
             out.extend(frame(b"X", str(code).encode()))
 try:

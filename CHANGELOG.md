@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.1
+
+- Small fixes in the tests and in the checks on GitHub. Nothing changes in the app.
+
 ## 3.3.0
 
 - A bar at the top says when there is a new version, with what is new and a button that updates. Dispatcher asks first whether it may check.

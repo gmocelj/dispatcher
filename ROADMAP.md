@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 3.3.0
+Current version: 3.3.1
 
 ## 1. Still to verify
 

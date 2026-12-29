@@ -1,6 +1,7 @@
 name: Checks
 on:
   push:
+    branches: ['**'] # not for version tags, their commits were already checked
   pull_request:
   schedule:
     - cron: '17 5 * * 1'

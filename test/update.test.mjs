@@ -12,7 +12,7 @@ test('finds a new version, and leaves branches and files alone', async () => {
   publish('99.1.0', '# Changelog\n\n## 99.1.0\n\n- later\n\n## ' + V + '\n\n- now\n'); git(src, 'tag', 'v99.1.0'); await U.check(); assert.deepEqual(U.found(), { version: '99.1.0', news: '## 99.1.0\n\n- later' }); assert.equal(state(), was);
 });
 test('without a connection the last answer stays', async () => { fs.renameSync(src, src + '2'); await U.check(); assert.match(U.last().error, /not reachable/); assert.equal(U.found().version, '99.1.0'); assert.equal(U.due(Date.now() + 25 * 3600e3), true); });
-test('the changelog knows this version', () => assert.match(fs.readFileSync(ROOT + '/CHANGELOG.md', 'utf8'), new RegExp('^## ' + V.replace(/\./g, '\\.') + '$', 'm')));
+test('the changelog knows this version', () => assert.ok(fs.readFileSync(ROOT + '/CHANGELOG.md', 'utf8').split('\n').includes('## ' + V)));
 test('nothing is asked before the user agrees', async () => {
   const s = fs.readFileSync(ROOT + '/lib/api.mjs', 'utf8'), calls = s.split('\n').filter(l => l.includes('update.check()')); assert.equal(calls.length, 2); assert.ok(calls.every(l => /if \(b\.on\)|db\.settings\.updates && /.test(l)), calls.join('\n'));
 });

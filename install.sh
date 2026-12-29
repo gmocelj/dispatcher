@@ -39,7 +39,7 @@ main() {
     [ -z "$(git status --porcelain)" ] || fail "This copy has changes of its own, so it was not updated."
     git pull -q --ff-only origin main || fail "The update was not downloaded. Nothing was changed."
   fi
-  npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+  npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier --loglevel=error
   version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json", "utf8")).version')
   say "Dispatcher $version is ready."
   have claude || say "Claude Code was not found. To start and follow Claude sessions, install it: https://claude.com/claude-code"

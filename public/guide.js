@@ -24,7 +24,7 @@ After the move you can close the old terminal window. Do not open the same sessi
 
 **Notifications:** an open window tells you when a session waits or finishes, if you allow it in the browser. When every window is closed, Dispatcher itself notifies you through macOS. macOS shows those under the name Script Editor.
 
-In **Settings**, under **Notifications**, you can choose **Notify me, a click opens Dispatcher**. macOS then asks once whether to allow notifications from Dispatcher, and until you allow them you see nothing. A click opens the Dock app, or the browser when there is none, at the session it is about. Dispatcher makes a small helper app for this in \`~/.dispatcher/notifications\`; nothing is downloaded. You can also send a test there, or turn notifications off.` },
+In **Settings**, under **Notifications**, you can choose **Notify me, click to open**. macOS then asks once whether to allow notifications from Dispatcher, and until you allow them you see nothing. A click opens the Dock app, or the browser when there is none, at the session it is about. Dispatcher makes a small helper app for this in \`~/.dispatcher/notifications\`; nothing is downloaded. You can also send a test there, or turn notifications off.` },
   { id: 'review', title: 'Reviewing changes before they are written', keys: 'diff accept reject permission change', md: `When Claude asks for permission to edit a file, a bar with **Look at the change** appears above the terminal.
 
 - **Accept** writes the change.

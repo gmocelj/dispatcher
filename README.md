@@ -2,10 +2,9 @@
 
 One window for all your coding agent sessions: Claude Code, Codex, GitHub Copilot and Antigravity. See which one waits for you, review an edit before it is written, and continue a conversation in another agent. It runs only on your computer, on macOS and Linux.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/main-light.png">
-  <img src="docs/images/main-dark.png" alt="Dispatcher: on the left numbered sessions that wait, work or are idle, on the right the terminal of the chosen session">
-</picture>
+![A tour of Dispatcher: sessions that wait, work or are idle; a change reviewed before it is written; all terminals at once; a conversation continued in another agent; a plan with phases](docs/images/tour.gif)
+
+Everything in the pictures is invented; try it yourself with `npm run demo`. The same as a still picture: [dark](docs/images/main-dark.png), [light](docs/images/main-light.png).
 
 ## Install
 

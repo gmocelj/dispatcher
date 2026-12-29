@@ -1,6 +1,6 @@
 import { menuAt, AGENTS, $, S, bus, api, act, el, btn, agentTag, base, short, store, TOKEN, askKey, menu, toast } from './core.js';
 import { stream, refit, restyle, closeTerm, isGrid, reviewBar, gridTerms, isShortcut, sessionOf, termTitle, size, lightPage } from './terms.js';
-import { carryTo, carryName, carry, renderSide, numbered, goSession, resume, elsewhere, canMove, move, canWait, waitMove, sessionMenu } from './side.js';
+import { canFinish, finish, carryTo, carryName, carry, renderSide, numbered, goSession, resume, elsewhere, canMove, move, canWait, waitMove, sessionMenu } from './side.js';
 import { PAGES, pageHead, newSession, research } from './pages.js';
 import { palette } from './palette.js';
 import { renderLimits, warnLimits } from './limits.js';
@@ -49,6 +49,7 @@ function head() {
   if (s && canWait(s)) h.append(btn(s.moving ? 'Cancel the move' : 'Move when done', () => waitMove(s)));
   const into = s && !s.term ? carryTo(s) : [];
   if (into.length) { const m = btn(into.length > 1 ? 'Continue in…' : carryName(into[0]), e => { if (into.length < 2) return carry(s, into[0]); e.preventDefault(); menuAt(m, into.map(t => [carryName(t), () => carry(s, t)])); }, '', 'The same conversation in another agent; the original stays'); h.append(m); }
+  if (canFinish(s)) h.append(btn('Finish', () => finish(s.git.root, s.git.root), '', 'Merge the branch of this worktree and remove its folder'));
   if (s) { const m = btn('More', e => { e.preventDefault(); const r = m.getBoundingClientRect(); sessionMenu(s, r.left, r.bottom + 4); }); h.append(m); }
   if (t && t.info.tool === 'claude' && t.info.exit === null) h.append(btn('Research', () => research(t.info.id), '', 'Send a question to a subagent (⌘I)'));
   if (t) h.append(btn('Close', () => closeTerm(t)));

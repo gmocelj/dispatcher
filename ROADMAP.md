@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 3.1.1
+Current version: 3.2.0
 
 ## 1. Still to verify
 
@@ -74,3 +74,5 @@ Claude resumes a session file written in its own format (not an official feature
 - [x] Demo with invented data, pictures and a contributing guide (3.1.0)
 - [x] A separate git worktree also for Codex, Copilot and Antigravity, and a hint when a session is already open in the folder (3.1.1; checked with Codex)
 - [x] After a restart of Dispatcher the history is drawn at its own size, without repeated copies of the screen (3.1.1)
+- [x] Notifications through macOS while no Dispatcher window is open (3.2.0)
+- [x] Finish: commit, merge and remove a separate worktree with one click, with conflicts checked first (3.2.0)

@@ -35,7 +35,7 @@ For the Dock: in Safari choose File > Add to Dock, in Chrome choose Install. If 
 
 ## Features
 
-- **Sessions:** active ones as numbered strips with status, past ones by folder. Resume, copy, choose model, permissions and effort, worktree.
+- **Sessions:** active ones as numbered strips with status, past ones by folder. Resume, copy, choose model, permissions and effort, work in a separate worktree and merge it with one click.
 - **Continue in another agent:** any conversation can go on in Claude, Codex or Antigravity as a new session, and this is offered by itself when an agent stops because its limit is used up. You see the exact text before it is sent, likely secrets are hidden, and the original stays unchanged. Tool results, permissions and running processes are not carried over.
 - **Move from another terminal:** an idle Claude session moves here with one click; it is closed there and resumed here. A busy one can move by itself once it is done.
 - **Review before write:** when Claude asks for permission to edit a file, the diff opens in the panel. Accept all or only some parts, compare side by side, reject with a reason, or answer in the terminal.

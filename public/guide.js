@@ -20,7 +20,9 @@ After the move you can close the old terminal window. Do not open the same sessi
 
 - \`⌘J\` takes you to the next one that waits.
 - \`⌃1\` to \`⌃9\` opens the active session with that number.
-- \`⌘\\\` shows all open terminals at once.` },
+- \`⌘\\\` shows all open terminals at once.
+
+**Notifications:** an open window tells you when a session waits or finishes, if you allow it in the browser. When every window is closed, Dispatcher itself notifies you through macOS. macOS shows those under the name Script Editor, and a click on them does not open Dispatcher. Turn them off or send a test in **Settings**, under **Notifications**.` },
   { id: 'review', title: 'Reviewing changes before they are written', keys: 'diff accept reject permission change', md: `When Claude asks for permission to edit a file, a bar with **Look at the change** appears above the terminal.
 
 - **Accept** writes the change.
@@ -42,9 +44,10 @@ It works for Claude sessions started or continued in Dispatcher, and only in mod
   { id: 'apart', title: 'Two sessions in the same folder', keys: 'worktree branch separate parallel merge folder', md: `Turn on **In a separate git worktree** when you start a session. The agent then works on a new branch in its own folder, and the sessions cannot overwrite each other.
 
 1. The new folder starts from the last commit. Changes that are not committed and files that git ignores, such as \`.env\`, are not in it.
-2. When the agent is done, commit its work: \`⌘E\`, **Changes**.
-3. Open the panel in the original folder, then **Changes**, **More**, **Merge another branch here**.
-4. Under **Worktrees**, click **Remove** next to the folder you no longer need.
+2. When the agent is done, click **Finish** above the terminal, or next to the folder under **Worktrees** in the panel.
+3. You see what will happen: the commits, the files that are not committed yet, and the branch it is merged into. One click commits, merges and removes the folder and the branch.
+
+If both sides changed the same lines, nothing is merged and the main folder stays as it was. Ask the agent to merge the main branch into its own and resolve the conflicts, then click **Finish** again. Finish never pushes anything to a server.
 
 It works for every agent and needs a git repository with at least one commit.` },
   { id: 'overlap', title: 'Two sessions in the same file', keys: 'conflict overlap overwrite same file parallel warning', md: `When two active sessions changed the same file within the last hour, both show **Same file as…** in the list and above the terminal, and you get one message about it.
@@ -63,7 +66,7 @@ Subagents of one session are not a conflict, and neither are separate git worktr
 2. Click **Start** next to a phase. A separate session opens just for it.
 3. Claude ticks items in the file, and you see the progress live.
 
-When several phases run at once, turn on **In a separate git worktree**. The changes have to be merged later.
+When several phases run at once, turn on **In a separate git worktree**. **Finish** merges the changes when a phase is done.
 
 Every new Claude session of the project gets the **Instructions for Claude** from the project settings.` },
   { id: 'running', title: 'Workflows, subagents and research', keys: 'workflow subagent agent research running', md: `**Running**, at the bottom left, shows all workflows and subagents at work, from all Claude sessions. A click on an agent opens its conversation.

@@ -1,5 +1,5 @@
 // Left side: strips of active sessions, past sessions, projects.
-import { $, S, bus, el, btn, ago, base, store, num, WHY, AGENTS, agentTag, toast, limitText, api, vscode, menu, act, form } from './core.js';
+import { $, S, bus, el, btn, ago, base, store, num, WHY, AGENTS, agentTag, toast, limitText, api, vscode, menu, act, form, short } from './core.js';
 import { run, closeTerm, size, adopt } from './terms.js';
 import { editProject, newSession } from './pages.js';
 import { warnings, line } from './overlap.js';
@@ -48,6 +48,19 @@ export function carry(s, to) {
   });
   load('full');
 }
+// finish the work in a separate worktree: commit, merge, remove
+export const canFinish = s => !!s?.git?.tree && s.group !== 'busy' && s.group !== 'past';
+export async function finish(cwd, path, after = () => {}) {
+  let o; try { o = await api('finishLook', { cwd, path }); } catch (e) { return toast(e.message); }
+  const list = (l, n = 8) => el('ul', 'small', l.slice(0, n).map(x => el('li', '', x)), l.length > n ? el('li', 'mut', 'more: ' + (l.length - n)) : null), node = n => ({ type: 'node', node: n }), some = o.files.length || o.commits.length;
+  form('Finish ' + o.branch, [node(el('p', '', some ? 'Merges the branch ' + o.branch + ' into ' + o.into + ', in the folder ' + short(o.main) + '.' : 'There is nothing to merge: this branch has no changes that ' + o.into + ' does not have.')),
+    o.commits.length && node(el('div', '', el('p', '', 'Commits: ' + o.commits.length), list(o.commits, 5))),
+    o.files.length && node(el('div', '', el('p', '', 'Not committed yet, all of it goes into one commit: ' + o.files.length), list(o.files))),
+    o.files.length && { name: 'message', label: 'Commit message', required: true },
+    o.busy.length && node(el('p', 'err', 'A session is working in the main folder: ' + o.busy[0] + '. The merge changes files under it.')),
+    { name: 'remove', type: 'check', label: 'Then remove the folder and the branch', value: !o.block, help: o.block ? 'Not possible now. ' + o.block : 'Files that git ignores there are deleted too.' + (o.sessions.length ? ' Its session is closed; you can still read the conversation, but not continue it.' : '') },
+  ], some ? 'Merge' : 'Finish', async v => { const r = await api('finish', { cwd: o.main, path: o.path, files: o.files.length, message: v.message, remove: v.remove }); toast(r.text); await bus.refresh(); after(); });
+}
 export function sessionMenu(s, x, y) {
   const set = b => act('session', { id: s.sessionId, ...b }), p = S.projects.find(p => p.id === s.project);
   menu(x, y, [
@@ -59,6 +72,7 @@ export function sessionMenu(s, x, y) {
     s.sessionId && [s.pinned ? 'Unpin' : 'Pin to the top', () => set({ pinned: !s.pinned })],
     s.sessionId && ['Rename', () => form('Rename session', [{ name: 'name', label: 'Name', value: s.title, help: 'Changes only in Dispatcher. An empty field restores the original name.' }], 'Save', v => act('session', { id: s.sessionId, name: v.name }))],
     s.sessionId && s.group === 'past' && [s.archived ? 'Restore from archive' : 'Archive', () => set({ archived: !s.archived })],
+    canFinish(s) && ['Finish the worktree', () => finish(s.git.root, s.git.root)],
     s.term && ['Close terminal', () => closeTerm(S.terms.get(s.term))],
     p?.tracks?.length && 'Track', ...(p?.tracks?.length ? [[(s.track ? '' : '✓ ') + 'No track', () => set({ track: null })], ...p.tracks.map(t => [(t.id === s.track ? '✓ ' : '') + t.name, () => set({ track: t.id })])] : []),
     s.sessionId && 'Project', ...(s.sessionId ? [[(s.project ? '' : '✓ ') + 'No project', () => set({ project: null })], ...S.projects.filter(p => !p.done || p.id === s.project).map(p => [(p.id === s.project ? '✓ ' : '') + p.name, () => set({ project: p.id })])] : []),

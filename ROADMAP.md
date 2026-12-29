@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 3.2.2
+Current version: 3.3.0
 
 ## 1. Still to verify
 
@@ -79,3 +79,4 @@ Claude resumes a session file written in its own format (not an official feature
 - [x] Finish also for worktrees that Claude has locked, and scheduled tasks in a separate worktree (3.2.1)
 - [x] A click on a notification opens Dispatcher at that session (3.2.1, turned on in Settings)
 - [x] Setting up with one command and `npm run update` (3.2.2)
+- [x] A bar that says when there is a new version, after asking whether it may check (3.3.0)

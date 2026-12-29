@@ -15,7 +15,7 @@ Requires Node 22.13+, `python3`, `git` and the Claude Code CLI.
 
 [The script](install.sh) says what is missing, gets the two libraries and, on macOS, turns on the background service and opens the browser. It needs no administrator rights and installs nothing else. Without the service: `sh install.sh --no-service`.
 
-- **Update:** `npm run update` in that folder. Sessions are not interrupted.
+- **Update:** click **Update** when a bar says that there is a new version, or run `npm run update` in that folder. Sessions are not interrupted. What changed is in the [changelog](CHANGELOG.md).
 - **Remove:** `npm run service:off`, then delete the folder. Your projects and settings are in `~/.dispatcher`.
 
 ## Run from a terminal
@@ -109,9 +109,9 @@ Subagent conversations are left out of the list and counted only in statistics. 
 
 - Reads `~/.claude/projects`, `~/.claude/plans`, `~/.codex/sessions`, `~/.copilot/session-state`, `~/.gemini` (conversations and plans), VS Code `chatSessions`, the output of `claude agents --json --all`, and folders you open.
 - Does not read the Keychain, `.credentials.json`, `auth.json` or `oauth_creds.json`. `claude` and `codex` handle sign-in themselves.
-- Sends nothing to the internet itself. A conversation continued in another agent goes to the company of that agent, after you have seen the text. `claude`, `codex`, `git push/pull/fetch` and your commands work as in a normal terminal.
+- Sends nothing about you or your sessions to the internet. If you agree when it asks, `git` checks GitHub once a day for a new version; otherwise Dispatcher itself contacts no other computer. A conversation continued in another agent goes to the company of that agent, after you have seen the text. `claude`, `codex`, `git push/pull/fetch` and your commands work as in a normal terminal.
 - Listens only on this computer (127.0.0.1 and ::1) and requires the key from `~/.dispatcher/token`.
-- No automatic updates; only `npm run update` downloads a new version, from GitHub. Two libraries, both for the terminal display, with locked versions and integrity checks.
+- No automatic updates; a new version is installed only when you click **Update** or run `npm run update`. Two libraries, both for the terminal display, with locked versions and integrity checks.
 
 Your data is in `~/.dispatcher`. Dispatcher never changes conversations; a copy from an earlier answer, or a conversation continued in another agent, is a new one. Antigravity has no import, so it reads the conversation from a private file in `~/.dispatcher/carry`; such files are removed after 30 days, at a later transfer. The Today page keeps shortened last answers in `today-cache.json`, with likely secrets hidden and readable only by you.
 

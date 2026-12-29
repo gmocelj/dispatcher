@@ -119,6 +119,13 @@ What an agent does not write down is left out:
 - **Files** come from edit tools and, in Claude, from the changes it notes after a command. Subagents of Claude and Codex are included. Other changes made by commands are not seen.
 - **Tokens** are shown for Claude, Codex and Copilot from the terminal, without subagents.
 - **The Antigravity app** keeps its conversations encrypted, so only the time of its last note is known.` },
+  { id: 'update', title: 'New versions', keys: 'update version upgrade news banner github', md: `If you agree, Dispatcher asks GitHub once a day which version is the newest. When there is a new one, a bar at the top says so.
+
+- **What is new** shows the changes since your version.
+- **Update** does the same as \`npm run update\`: it downloads the new version in a terminal, so you see what happens. With the background service it also restarts Dispatcher; otherwise start it again yourself. Sessions keep working.
+- **Hide** removes the bar until the next version.
+
+Nothing is installed by itself. If you have changed files of Dispatcher, the update stops and says so. The question goes out through git and carries nothing about you or your sessions; like for any download, GitHub sees your internet address. Change it in **Settings**, under **Version**.` },
   { id: 'schedule', title: 'Scheduled tasks', keys: 'schedule automatic time', md: `A scheduled task opens a new Claude session with your prompt at the chosen time: once a day, every hour, or every 30 or 15 minutes.
 
 The Mac has to be awake. For frequent tasks a new session replaces the previous one when it finishes.

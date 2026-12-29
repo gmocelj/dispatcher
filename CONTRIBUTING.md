@@ -29,7 +29,8 @@ Add a test for what you change. Tests import `test/helper.mjs` first, which give
 ## Rules of the code
 
 - No new dependencies and no build step.
-- No requests to other computers. Dispatcher listens only on this one.
+- No requests to other computers, except the check for a new version that the user agreed to (`lib/update.mjs`). Dispatcher listens only on this one.
+- A change that users notice gets a line in `CHANGELOG.md`.
 - No `innerHTML`, `eval` or inline scripts. Text reaches the page only through DOM nodes (`el()` in `public/core.js`).
 - Looking at a repository must not run programs from it (`quiet()` in `lib/git.mjs`).
 - Conversations are only read. Files with sign-in data are never opened.

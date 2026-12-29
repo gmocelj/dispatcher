@@ -1,7 +1,7 @@
 import { menuAt, AGENTS, $, S, bus, api, act, el, btn, agentTag, base, short, store, TOKEN, askKey, menu, toast } from './core.js';
 import { stream, refit, restyle, closeTerm, isGrid, reviewBar, gridTerms, isShortcut, sessionOf, termTitle, size, lightPage } from './terms.js';
 import { canFinish, finish, carryTo, carryName, carry, renderSide, numbered, goSession, resume, elsewhere, canMove, move, canWait, waitMove, sessionMenu } from './side.js';
-import { PAGES, pageHead, newSession, research } from './pages.js';
+import { PAGES, pageHead, newSession, research, updateBar } from './pages.js';
 import { palette } from './palette.js';
 import { renderLimits, warnLimits } from './limits.js';
 import { togglePanel, syncPanel } from './panel.js';
@@ -30,7 +30,7 @@ function stage() {
   st.className = ''; page(v || { type: 'welcome' });
 }
 async function page(v) {
-  const s = v.type === 'session' && S.sessions.find(s => s.key === v.key), sig = JSON.stringify([v, v.type === 'session' ? [s?.updated, s?.group, s?.moving, s?.limit] : v.type === 'project' ? [S.rev, Math.floor(Date.now() / 60000)] : v.type === 'work' ? [S.rev, Math.floor(Date.now() / 15000)] : v.type === 'agent' ? Math.floor(Date.now() / 5000) : v.type === 'today' ? [Math.floor(Date.now() / 60000), S.sessions.filter(s => s.group !== 'past').map(s => s.key + s.group)] : v.type === 'schedule' ? S.schedules : v.type === 'settings' ? [S.settings, S.templates] : v.type === 'welcome' ? [!!S.sessions.length, !!S.projects.length, S.sessions.some(s => s.term), S.sessions.some(s => s.external)] : 0]);
+  const s = v.type === 'session' && S.sessions.find(s => s.key === v.key), sig = JSON.stringify([v, v.type === 'session' ? [s?.updated, s?.group, s?.moving, s?.limit] : v.type === 'project' ? [S.rev, Math.floor(Date.now() / 60000)] : v.type === 'work' ? [S.rev, Math.floor(Date.now() / 15000)] : v.type === 'agent' ? Math.floor(Date.now() / 5000) : v.type === 'today' ? [Math.floor(Date.now() / 60000), S.sessions.filter(s => s.group !== 'past').map(s => s.key + s.group)] : v.type === 'schedule' ? S.schedules : v.type === 'settings' ? [S.settings, S.templates, S.update] : v.type === 'welcome' ? [!!S.sessions.length, !!S.projects.length, S.sessions.some(s => s.term), S.sessions.some(s => s.external)] : 0]);
   if (sig === pageSig) return; pageSig = sig; const me = ++pageNo; let box; const st = $('#stage'), old = st.firstElementChild?.classList.contains('page') ? st.firstElementChild : null, k = v.type + (v.id || v.key || '');
   if (v.type === 'stats' && old?.dataset.k !== k) st.replaceChildren(el('p', 'pempty', 'Calculating usage from the conversations. The first time can take a while.'));
   if (v.type === 'today' && old?.dataset.k !== k) st.replaceChildren(el('p', 'pempty', 'Reading the records of that day. The first time can take a while.'));
@@ -71,7 +71,7 @@ async function load() {
         if ((s.group === 'waiting' && p !== 'waiting') || done) { const x = new Notification(base(s.cwd) + (done ? s.limit ? ': stopped, the limit is used up' : ': done' : ': waiting for you'), { body: s.title, tag: s.key }); x.onclick = () => { window.focus(); goSession(s); x.close(); }; }
       }
       for (const n of S.notes || []) if (!told.has(n.id)) { told.add(n.id); if (!firstLoad) { toast(n.text); if ('Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) new Notification('Dispatcher', { body: n.text, tag: n.id }); } } firstLoad = false;
-      sameFile(); jumpTo(o.jump);
+      updateBar(); sameFile(); jumpTo(o.jump);
       prev = new Map(S.sessions.map(s => [s.key, s.group]));
     }
     bus.render(); warnLimits();

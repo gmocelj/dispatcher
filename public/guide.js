@@ -119,7 +119,9 @@ What an agent does not write down is left out:
 - **The Antigravity app** keeps its conversations encrypted, so only the time of its last note is known.` },
   { id: 'schedule', title: 'Scheduled tasks', keys: 'schedule automatic time', md: `A scheduled task opens a new Claude session with your prompt at the chosen time: once a day, every hour, or every 30 or 15 minutes.
 
-The Mac has to be awake. For frequent tasks a new session replaces the previous one when it finishes.` },
+The Mac has to be awake. For frequent tasks a new session replaces the previous one when it finishes.
+
+With **In a separate git worktree** every run works on a new branch in its own folder, so it cannot collide with a session you work in. The changes wait there until you click **Finish**. A folder in which nothing changed is removed before the next run. After 10 folders with results the task stops and says so, until you finish or remove some.` },
   { id: 'background', title: 'Background, Dock and key', keys: 'service dock key restart stop npm safari chrome', md: `Dispatcher can run as a service that starts when you log in to the Mac: \`npm run service:on\` in its folder. Sessions keep working when you close the window or update Dispatcher. Only **Close** on a terminal ends them, or shutting down the Mac and logging out. After that Dispatcher reopens the sessions that were open.
 
 **Dock:** in Safari choose File → Add to Dock, in Chrome install the page as an app.

@@ -1,6 +1,6 @@
 # Roadmap
 
-Current version: 3.2.0
+Current version: 3.2.1
 
 ## 1. Still to verify
 
@@ -76,3 +76,4 @@ Claude resumes a session file written in its own format (not an official feature
 - [x] After a restart of Dispatcher the history is drawn at its own size, without repeated copies of the screen (3.1.1)
 - [x] Notifications through macOS while no Dispatcher window is open (3.2.0)
 - [x] Finish: commit, merge and remove a separate worktree with one click, with conflicts checked first (3.2.0)
+- [x] Finish also for worktrees that Claude has locked, and scheduled tasks in a separate worktree (3.2.1)

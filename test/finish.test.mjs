@@ -31,3 +31,8 @@ test('a folder in use stays, and it can be merged without removing it', async ()
   assert.match((await look(r, w)).block, /still running/); await assert.rejects(done(r, w), /still running/); assert.ok(!fs.existsSync(r + '/c.txt'));
   assert.match((await done(r, w, { remove: false })).text, /Merged/); assert.ok(fs.existsSync(r + '/c.txt') && fs.existsSync(w)); await assert.rejects(look(r, r), /not found/);
 });
+test('empty means that nothing would be lost', async () => {
+  const { empty } = await import('../lib/finish.mjs'), r = repo('six'), w = tree(r, 'topic/side'), is = () => empty(r, { path: w, branch: 'topic/side' }); assert.equal(await is(), true);
+  put(w + '/n.txt', 'n\n'); assert.equal(await is(), false, 'a new file'); git(w, 'add', '.'); assert.equal(await is(), false, 'staged'); git(w, 'commit', '-qm', 'n'); assert.equal(await is(), false, 'a commit only here');
+  git(r, 'branch', 'copy', 'topic/side'); assert.equal(await is(), true, 'another branch has it too'); put(r + '/.git/info/exclude', 'out/\n'); put(w + '/out/x', 'x\n'); assert.equal(await is(), false, 'an ignored file');
+});

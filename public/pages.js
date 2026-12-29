@@ -116,7 +116,8 @@ export function editSchedule(s) {
     { name: 'cwd', label: 'Folder', value: short(s?.cwd || viewCwd() || S.sessions[0]?.cwd || ''), required: true, list: dirs() },
     { name: 'days', type: 'days', label: 'Days', value: s?.days || [1, 2, 3, 4, 5] }, { name: 'every', type: 'select', label: 'How often', options: [['0', 'Once a day'], ['60', 'Every hour'], ['30', 'Every 30 minutes'], ['15', 'Every 15 minutes']], value: String(s?.every || 0), help: 'For frequent tasks a new session replaces the previous one when it finishes. While the previous one works or waits for you, the slot is skipped.' }, { name: 'time', type: 'time', label: 'Time (for once a day)', value: s?.time || '09:00', required: true },
     { name: 'project', type: 'select', label: 'Project', options: projOpts(s?.project), value: s?.project || '' }, launchFields(s?.launch),
-  ], 'Save', async v => { await api('scheduleSave', { id: s?.id, prompt: v.prompt, cwd: v.cwd, days: v.days, every: +v.every, time: v.time, project: v.project || null, launch: pick(v) }); await bus.refresh(); bus.render(true); });
+    { name: 'worktree', type: 'check', label: 'In a separate git worktree', value: !!s?.worktree, help: 'Every run gets a new branch in its own folder, so it does not collide with your work. The changes wait there until you click Finish. Folders without changes are removed before the next run.' },
+  ], 'Save', async v => { await api('scheduleSave', { id: s?.id, prompt: v.prompt, cwd: v.cwd, days: v.days, every: +v.every, time: v.time, project: v.project || null, launch: pick(v), worktree: v.worktree }); await bus.refresh(); bus.render(true); });
 }
 const EVERY = { 15: 'every 15 minutes', 30: 'every 30 minutes', 60: 'every hour' };
 function nextRun(s) {
@@ -126,7 +127,7 @@ function nextRun(s) {
 }
 function schedule() {
   const box = el('div', 'page', el('p', 'mut', 'A scheduled task opens a new Claude session at the chosen time. It works only while Dispatcher is running and the computer is awake. ', help('schedule')));
-  for (const s of S.schedules) box.append(el('div', 'item', el('span', 'grow', el('div', 'cut', s.prompt), el('div', 'small ' + (s.lastError ? 'err' : 'mut'), (s.every ? EVERY[s.every] : s.time) + ', ' + dayText(s.days) + ', ' + base(s.cwd) + ', ' + nextRun(s) + (s.lastError ? '. Not started: ' + s.lastError : s.lastRun ? '. Last time: ' + new Date(s.lastRun).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : ''))),
+  for (const s of S.schedules) box.append(el('div', 'item', el('span', 'grow', el('div', 'cut', s.prompt), el('div', 'small ' + (s.lastError ? 'err' : 'mut'), (s.every ? EVERY[s.every] : s.time) + ', ' + dayText(s.days) + ', ' + base(s.cwd) + (s.worktree ? ' (separate worktree)' : '') + ', ' + nextRun(s) + (s.lastError ? '. Not started: ' + s.lastError : s.lastRun ? '. Last time: ' + new Date(s.lastRun).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : ''))),
     btn('Run now', () => act('scheduleRun', { id: s.id }, 'Started.')), btn(s.enabled ? 'Pause' : 'Turn on', () => act('scheduleSet', { id: s.id, enabled: !s.enabled })), btn('Edit', () => editSchedule(s)), btn('Delete', () => { if (confirm('Delete this scheduled task?')) act('scheduleSet', { id: s.id, remove: true }); }, 'bare mut')));
   if (!S.schedules.length) box.append(el('p', '', 'No scheduled tasks yet.')); box.append(el('div', 'add', btn('Schedule a task', () => editSchedule(), 'solid'))); return box;
 }

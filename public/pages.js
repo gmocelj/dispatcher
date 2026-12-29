@@ -16,15 +16,21 @@ const projOpts = keep => [['', 'Automatic, by folder'], ...S.projects.filter(p =
 const viewCwd = () => { const v = S.view; return v?.type === 'term' || v?.type === 'grid' ? S.terms.get(v.id || S.focus)?.info.cwd : v?.type === 'session' ? S.sessions.find(s => s.key === v.key)?.cwd : v?.type === 'project' ? S.projects.find(p => p.id === v.id)?.folders[0] : ''; };
 
 export function newSession(d = {}) {
-  const cwd = d.cwd || viewCwd() || active()[0]?.cwd || S.sessions[0]?.cwd || '', last = store.get('tool', 'claude');
+  const cwd = d.cwd || viewCwd() || active()[0]?.cwd || S.sessions[0]?.cwd || '', last = store.get('tool', 'claude'), near = el('p', 'small mut'); near.setAttribute('aria-live', 'polite');
+  const look = v => { // who already works there; only for git folders, elsewhere there is no worktree to offer
+    const dir = v.trim().replace(/^~(?=\/|$)/, S.home).replace(/(.)\/+$/, '$1'), l = active().filter(s => s.git && s.cwd === dir); near.hidden = !l.length;
+    near.textContent = 'Already open in this folder: ' + (l[0]?.title || '') + (l.length > 1 ? ', more: ' + (l.length - 1) : '') + '. A separate worktree keeps them from changing the same files.';
+  };
+  look(cwd);
   form('New session', [
-    { name: 'cwd', label: 'Folder', value: short(cwd), required: true, list: dirs(), placeholder: '~/Workspaces/project' },
+    { name: 'cwd', label: 'Folder', value: short(cwd), required: true, list: dirs(), placeholder: '~/Workspaces/project', change: look },
     { name: 'prompt', type: 'area', label: 'First prompt', rows: 3, value: d.prompt, help: 'Optional. ⌘↵ starts the session.' },
     { name: 'project', type: 'select', label: 'Project', options: projOpts(d.project), value: d.project || '' },
     launchFields(S.settings.launch),
     { name: 'tool', type: 'select', label: 'Agent', options: [['claude', 'Claude Code'], ...['codex', 'copilot', 'agy'].filter(t => S.tools.includes(t)).map(t => [t, AGENTS[t]])], value: S.tools.includes(last) ? last : 'claude', help: 'Model, permissions and effort are for Claude. Codex is set up in Settings, and the others use their own settings.' },
-    { name: 'worktree', type: 'check', label: 'In a separate git worktree, so it does not collide with other sessions' },
-  ], 'Start', async v => { store.set('tool', v.tool); await start({ mode: 'new', cwd: v.cwd, prompt: v.prompt, project: v.project || null, track: d.track, tool: v.tool, worktree: v.worktree && v.tool === 'claude', launch: pick(v) }); });
+    { type: 'node', node: near },
+    { name: 'worktree', type: 'check', label: 'In a separate git worktree, so it does not collide with other sessions', help: 'A new branch in its own folder. Changes that are not committed and files that git ignores, such as .env, are not in it. Merge the branch later.' },
+  ], 'Start', async v => { store.set('tool', v.tool); await start({ mode: 'new', cwd: v.cwd, prompt: v.prompt, project: v.project || null, track: d.track, tool: v.tool, worktree: v.worktree, launch: pick(v) }); });
   const p = $('#f-prompt'); if (cwd) p.focus();
 }
 export function editProject(p) {

@@ -35,10 +35,18 @@ It works for Claude sessions started or continued in Dispatcher, and only in mod
 - **Changes:** what was changed, commit, push and pull. Under **More** are stash, merge, rebase and deleting a branch.
 - **Files:** reading and editing files, \`CLAUDE.md\` and memory.
 - **History:** commits and branches. A right click on a commit offers more actions.
-- **Worktrees:** a separate folder for another branch, so two sessions do not collide.
+- **Worktrees:** a separate folder for another branch, so two sessions do not collide. See “Two sessions in the same folder”.
 - **Commands:** commands from \`.vscode/tasks.json\` and \`package.json\`, with their output.
 
 \`⌘\` + click on a path in the terminal opens that file in the panel.` },
+  { id: 'apart', title: 'Two sessions in the same folder', keys: 'worktree branch separate parallel merge folder', md: `Turn on **In a separate git worktree** when you start a session. The agent then works on a new branch in its own folder, and the sessions cannot overwrite each other.
+
+1. The new folder starts from the last commit. Changes that are not committed and files that git ignores, such as \`.env\`, are not in it.
+2. When the agent is done, commit its work: \`⌘E\`, **Changes**.
+3. Open the panel in the original folder, then **Changes**, **More**, **Merge another branch here**.
+4. Under **Worktrees**, click **Remove** next to the folder you no longer need.
+
+It works for every agent and needs a git repository with at least one commit.` },
   { id: 'overlap', title: 'Two sessions in the same file', keys: 'conflict overlap overwrite same file parallel warning', md: `When two active sessions changed the same file within the last hour, both show **Same file as…** in the list and above the terminal, and you get one message about it.
 
 - **Open the other session** takes you to it, so you can stop one of them or tell it to read the file again.

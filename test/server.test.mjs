@@ -1,4 +1,4 @@
-import { server, folder, put, until, sleep, claudeSession, HOME, DATA } from './helper.mjs'; import test, { before, after } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import net from 'node:net'; import crypto from 'node:crypto';
+import { server, folder, put, until, sleep, claudeSession, repo, git, HOME, DATA } from './helper.mjs'; import test, { before, after } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import net from 'node:net'; import crypto from 'node:crypto';
 let s; const W = folder('work'), old = claudeSession(W, [['user', 'Earlier'], ['assistant', [{ type: 'text', text: 'ok' }]]]);
 before(async () => { s = await server(); }); after(async () => { for (const id of made) await s.api('close', { id }).catch(() => {}); await sleep(300); await s.kill('SIGTERM'); });
 const made = new Set(), open = async b => { const o = await s.api('open', { cwd: W, rows: 30, cols: 100, ...b }); made.add(o.id); return o; }, shows = (id, re, what) => until(async () => { const t = await s.screen(id); return re.test(t) && t; }, what || String(re));
@@ -26,3 +26,13 @@ test('review: accept a part, and Claude is told what was left out', async () => 
 });
 test('review: reject leaves the file as it was', async () => { const f = put(W + '/n.txt', 'line 3\nx\n'), o = await open({ mode: 'new', prompt: 'EDIT ' + f }), r = await until(async () => (await s.api('overview')).reviews.find(r => r.term === o.id), 'review'); await s.api('reviewDecide', { id: r.id, decision: 'deny', message: 'other name' }); assert.match((await shows(o.id, /DECISION[\s\S]*READY/)).replace(/\r?\n/g, ''), /other name/); assert.equal(fs.readFileSync(f, 'utf8'), 'line 3\nx\n'); });
 test('continue in Codex as a new, linked session', async () => { await s.api('overview'); const p = await s.api('carryPreview', { id: old.id, to: 'codex' }), o = await s.api('carry', { prep: p.prep, prompt: '-c bad=1', rows: 30, cols: 100 }); made.add(o.id); const t = (await shows(o.id, /ARGS .*\]/s)).replace(/\r?\n/g, ''); assert.ok(t.includes('"resume"') && t.includes(o.sessionId) && !t.includes('"-c bad'), t); const x = (await s.api('overview')).sessions.find(x => x.sessionId === o.sessionId); assert.equal(x.from.id, old.id); });
+test('another agent also gets its own worktree', async () => {
+  const r = repo('shop'); put(r + '/api/x.txt', 'x\n'); git(r, 'add', '.'); git(r, 'commit', '-qm', 'second'); const other = folder('other'), p = await s.api('projectSave', { name: 'Shop', folders: [r, other], brief: '', tracks: [] });
+  const o = await open({ mode: 'new', tool: 'codex', cwd: r + '/api', worktree: true, project: p.id, prompt: 'Fix the cart: žuta/../x' }); assert.match(o.cwd, /\/shop\.worktrees\/codex-fix-the-cart-zutax-[0-9a-f]{6}\/api$/);
+  const t = await shows(o.id, /ARGS/); assert.ok(t.replace(/\r?\n/g, '').includes(other + '"') && !t.replace(/\r?\n/g, '').includes(r + '"'), t); assert.equal(git(r, 'branch', '--show-current').trim(), 'main'); assert.match(git(o.cwd, 'branch', '--show-current'), /^codex-fix-the-cart/);
+  const row = await until(async () => (await s.api('overview')).sessions.find(x => x.term === o.id), 'session in the list'); assert.equal(row.project, p.id);
+  const auto = await open({ mode: 'new', tool: 'codex', cwd: r, worktree: true }); assert.equal((await until(async () => (await s.api('overview')).sessions.find(x => x.term === auto.id), 'second session')).project, p.id, 'the project of the original folder');
+  const plain = await open({ mode: 'new', tool: 'codex', cwd: r, prompt: 'x' }); assert.equal(plain.cwd, r);
+  await assert.rejects(open({ mode: 'new', tool: 'codex', cwd: W, worktree: true }), /not a git repository/);
+  await assert.rejects(open({ mode: 'new', tool: 'nothing', cwd: r, worktree: true })); assert.equal(git(r, 'worktree', 'list').trim().split('\n').length, 3);
+});

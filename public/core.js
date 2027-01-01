@@ -1,4 +1,5 @@
 // Shared: state, server calls, small helpers.
+import { MAC, keys } from './keys.js';
 export const $ = s => document.querySelector(s);
 export const store = {
   get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -11,7 +12,7 @@ export const TOKEN = token;
 if (token) document.querySelector('link[rel=manifest]').href = '/manifest.webmanifest?k=' + token;
 addEventListener('hashchange', () => { if (/^#[0-9a-f]{64}$/.test(location.hash)) location.reload(); }); // link with the key opened in a tab that is already here
 export function askKey() {
-  form('Connect this window', [{ name: 'k', label: 'Key', required: true, help: 'In a terminal, in the Dispatcher folder, run: npm run key. The key is copied by itself, so paste it here.' }], 'Connect', async v => { const k = /[0-9a-f]{64}/.exec(v.k)?.[0]; if (!k) throw new Error('This is not a key. Run npm run key and paste what it copied.'); store.set('key', k); location.reload(); });
+  form('Connect this window', [{ name: 'k', label: 'Key', required: true, help: MAC ? 'In a terminal, in the Dispatcher folder, run: npm run key. The key is copied by itself, so paste it here.' : 'Paste the link that npm start printed in the terminal.' }], 'Connect', async v => { const k = /[0-9a-f]{64}/.exec(v.k)?.[0]; if (!k) throw new Error(MAC ? 'This is not a key. Run npm run key and paste what it copied.' : 'There is no key in this. Paste the whole link that npm start printed.'); store.set('key', k); location.reload(); });
 }
 
 export const S = { rev: '', sessions: [], tools: ['claude'], projects: [], reviews: [], limits: [], templates: [], schedules: [], settings: {}, home: '', restorable: 0, view: null, tab: store.get('tab', 's'), terms: new Map(), ui: { theme: 'auto', termTheme: 'dark', font: 13, ...store.get('ui', {}) } };
@@ -26,7 +27,7 @@ export function el(tag, cls, ...kids) {
   const e = document.createElement(tag); if (cls) e.className = cls;
   for (const k of kids.flat()) if (k != null && k !== false) e.append(k); return e;
 }
-export function btn(text, on, cls = '', title = '') { const b = el('button', cls, text); b.type = 'button'; b.onclick = on; if (title) { b.title = title; if (text.length < 2) b.setAttribute('aria-label', title); } return b; }
+export function btn(text, on, cls = '', title = '') { const b = el('button', cls, text); b.type = 'button'; b.onclick = on; if (title) { b.title = title = keys(title); if (text.length < 2) b.setAttribute('aria-label', title); } return b; }
 export const base = p => (p || '').split('/').filter(Boolean).pop() || 'unknown folder';
 export const short = p => p === S.home ? '~' : p?.startsWith(S.home + '/') ? '~' + p.slice(S.home.length) : p || '';
 export function ago(t) { const s = (Date.now() - t) / 1000; return !t ? '' : s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : s < 2592000 ? Math.floor(s / 86400) + ' d' : new Date(t).toLocaleDateString('en-GB'); }
@@ -73,7 +74,7 @@ export function form(title, fields, submitText, submit) {
       if (o.change) c.onchange = () => o.change(c.value);
       c.value = o.value ?? ''; get[o.name] = () => c.value; const l = el('label', '', o.label); l.htmlFor = id; w.prepend(l); w.append(c);
     }
-    if (o.help) w.append(el('p', 'small mut', o.help)); return w;
+    if (o.help) w.append(el('p', 'small mut', typeof o.help === 'string' ? keys(o.help) : o.help)); return w;
   };
   const go = el('button', 'solid', submitText); f.append(...fields.filter(Boolean).map(make), err, el('div', 'acts', btn('Cancel', () => d.close()), go));
   f.onsubmit = async e => { e.preventDefault(); go.disabled = true; err.textContent = ''; try { await submit(Object.fromEntries(Object.entries(get).map(([k, g]) => [k, g()]))); d.close(); } catch (x) { err.textContent = x.message; } go.disabled = false; };

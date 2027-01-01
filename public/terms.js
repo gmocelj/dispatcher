@@ -1,4 +1,5 @@
 // Terminals in the browser: xterm, input, links, copying, reconnecting.
+import { MAC } from './keys.js';
 import { S, bus, api, el, btn, toast, store, menuAt, limitText, TOKEN, askKey, web, base } from './core.js';
 import { openFile, openTab } from './panel.js';
 import { carryTo, carryName, carry, goSession } from './side.js';
@@ -29,7 +30,7 @@ export function findBar(t) {
   t.find = el('div', 'find', q, n, btn('↑', () => go(-1), '', 'Previous'), btn('↓', () => go(1), '', 'Next'), btn('×', close, '', 'Close')); t.host.before(t.find); q.focus();
 }
 addEventListener('keydown', e => { // elsewhere the browser's own search is better, so it stays
-  if (!(e.metaKey || (e.ctrlKey && !/Mac/.test(navigator.platform))) || e.shiftKey || e.key.toLowerCase() !== 'f') return;
+  if (!(e.metaKey || (e.ctrlKey && !MAC)) || e.shiftKey || e.key.toLowerCase() !== 'f') return;
   const p = document.activeElement?.closest('.pane'), t = p && [...S.terms.values()].find(t => t.pane === p); if (t) { e.preventDefault(); findBar(t); }
 }, true);
 

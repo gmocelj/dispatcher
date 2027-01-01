@@ -1,4 +1,5 @@
 // The guide inside the app. Topics are Markdown, shown by the page and found by the palette (⌘K).
+import { MAC } from './keys.js';
 export const GUIDE = [
   { id: 'start', title: 'First steps', keys: 'start begin how', md: `Dispatcher shows all your sessions in one place: which one waits for you, which one works and which one is idle.
 
@@ -20,11 +21,11 @@ After the move you can close the old terminal window. Do not open the same sessi
 
 - \`⌘J\` takes you to the next one that waits.
 - \`⌃1\` to \`⌃9\` opens the active session with that number.
-- \`⌘\\\` shows all open terminals at once.
+- \`⌘\\\` shows all open terminals at once.${MAC ? '' : '\n\nInside a terminal \`Ctrl\` belongs to the program that runs there. Click outside the terminal first, or hold the Super (Windows) key instead of \`Ctrl\`.'}
 
-**Notifications:** an open window tells you when a session waits or finishes, if you allow it in the browser. When every window is closed, Dispatcher itself notifies you through macOS. macOS shows those under the name Script Editor.
+**Notifications:** an open window tells you when a session waits or finishes, if you allow it in the browser. On a Mac, when every window is closed, Dispatcher itself notifies you through macOS. macOS shows those under the name Script Editor.
 
-In **Settings**, under **Notifications**, you can choose **Notify me, click to open**. macOS then asks once whether to allow notifications from Dispatcher, and until you allow them you see nothing. A click opens the Dock app, or the browser when there is none, at the session it is about. Dispatcher makes a small helper app for this in \`~/.dispatcher/notifications\`; nothing is downloaded. You can also send a test there, or turn notifications off.` },
+There, in **Settings**, under **Notifications**, you can choose **Notify me, click to open**. macOS then asks once whether to allow notifications from Dispatcher, and until you allow them you see nothing. A click opens the Dock app, or the browser when there is none, at the session it is about. macOS does not say which one was clicked, so for an older notification Dispatcher opens a session only when it can be no other. Dispatcher makes a small helper app for this in \`~/.dispatcher/notifications\`; nothing is downloaded. You can also send a test there, or turn notifications off.` },
   { id: 'review', title: 'Reviewing changes before they are written', keys: 'diff accept reject permission change', md: `When Claude asks for permission to edit a file, a bar with **Look at the change** appears above the terminal.
 
 - **Accept** writes the change.
@@ -128,24 +129,18 @@ What an agent does not write down is left out:
 Nothing is installed by itself. If you have changed files of Dispatcher, the update stops and says so. The question goes out through git and carries nothing about you or your sessions; like for any download, GitHub sees your internet address. Change it in **Settings**, under **Version**.` },
   { id: 'schedule', title: 'Scheduled tasks', keys: 'schedule automatic time', md: `A scheduled task opens a new Claude session with your prompt at the chosen time: once a day, every hour, or every 30 or 15 minutes.
 
-The Mac has to be awake. For frequent tasks a new session replaces the previous one when it finishes.
+The computer has to be awake. For frequent tasks a new session replaces the previous one when it finishes.
 
-With **In a separate git worktree** every run works on a new branch in its own folder, so it cannot collide with a session you work in. The changes wait there until you click **Finish**. A folder in which nothing changed is removed before the next run. After 10 folders with results the task stops and says so, until you finish or remove some.` },
-  { id: 'background', title: 'Background, Dock and key', keys: 'service dock key restart stop npm safari chrome', md: `Dispatcher can run as a service that starts when you log in to the Mac: \`npm run service:on\` in its folder. Sessions keep working when you close the window or update Dispatcher. Only **Close** on a terminal ends them, or shutting down the Mac and logging out. After that Dispatcher reopens the sessions that were open.
+With **In a separate git worktree** every run works on a new branch in its own folder, so it cannot collide with a session you work in. The changes wait there until you click **Finish**. A folder in which nothing changed is removed before the next run. After 10 folders with results the task stops and says so, until you finish or remove some.
 
-**Dock:** in Safari choose File → Add to Dock, in Chrome install the page as an app.
+Before the first run open a Claude session in that folder once and answer the question about trust. Without that Claude refuses to start there, and the task says so.` },
+  { id: 'background', title: 'Background, Dock and key', keys: 'service dock key restart stop npm safari chrome', md: `${MAC ? 'Dispatcher can run as a service that starts when you log in to the Mac: \`npm run service:on\` in its folder.' : 'Start Dispatcher with \`npm start\` in its folder; it runs until you stop it there with Ctrl+C.'} Sessions keep working when you close the window or update Dispatcher. Only **Close** on a terminal ends them, or shutting down the computer and logging out. After that Dispatcher reopens the sessions that were open.
 
-**The key** protects the terminals from other programs and web sites. If a window asks for it, run this in the Dispatcher folder and paste it:
+${MAC ? '**Dock:** in Safari choose File → Add to Dock, in Chrome install the page as an app.' : '**As an app:** in Chrome install the page as an app.'}
 
-\`\`\`
-npm run key
-\`\`\`
+${MAC ? '**Permission for a folder:** when a session opens Documents, Desktop or another protected folder, macOS asks whether Dispatcher may do that. The answer is valid for every program in every session. Change it in System Settings, Privacy & Security. The service uses a small app for this in \`~/.dispatcher/app\`, made on your Mac with the developer tools of Apple. Without them, or when Dispatcher was started from a terminal, macOS names another program.\n\n' : ''}**The key** protects the terminals from other programs and web sites. ${MAC ? 'If a window asks for it, run this in the Dispatcher folder and paste it:\n\n\`\`\`\nnpm run key\n\`\`\`' : 'If a window asks for it, paste the whole link that \`npm start\` printed.'}
 
 Do not share the key with anyone. If someone may have seen it, \`npm run key:new\` replaces it.
 
-**If Dispatcher does not respond:**
-
-\`\`\`
-npm run service:restart
-\`\`\`` },
+**If Dispatcher does not respond:** ${MAC ? '\n\n\`\`\`\nnpm run service:restart\n\`\`\`' : 'stop it with Ctrl+C and run \`npm start\` again.'}` },
 ];

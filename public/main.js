@@ -3,10 +3,12 @@ import { stream, refit, restyle, closeTerm, isGrid, reviewBar, gridTerms, isShor
 import { canFinish, finish, carryTo, carryName, carry, renderSide, numbered, goSession, resume, elsewhere, canMove, move, canWait, waitMove, sessionMenu } from './side.js';
 import { PAGES, pageHead, newSession, research, updateBar } from './pages.js';
 import { palette } from './palette.js';
+import { MAC, keys } from './keys.js';
 import { renderLimits, warnLimits } from './limits.js';
 import { togglePanel, syncPanel } from './panel.js';
 import { fresh, line } from './overlap.js';
 
+$('#find kbd').textContent = keys('⌘K');
 const TITLES = { today: 'Today', guide: 'Guide', work: 'Running', schedule: 'Schedule', stats: 'Statistics', settings: 'Settings' };
 let pageSig = '', pageNo = 0, headSig = '', prev = null, trail = null;
 function status(msg) { msg ||= S.stale || ''; const e = $('#error'); e.replaceChildren(msg, ...(msg && msg === S.stale ? [' ', btn('Refresh', () => location.reload())] : [])); e.hidden = !msg; }
@@ -85,12 +87,12 @@ function sameFile() { // one message for all new conflicts
   if ('Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) { const x = new Notification('Two sessions change the same file', { body: text, tag: w[0].key }); x.onclick = () => { window.focus(); goSession(w[0].session); x.close(); }; }
 }
 // a clicked notification leads to its session, once
-function jumpTo(j) { if (!j || store.get('jump') === j.id) return; store.set('jump', j.id); const s = j.key && S.sessions.find(s => s.key === j.key); if (s) goSession(s); }
+function jumpTo(j) { if (!j || store.get('jump') === j.id) return; store.set('jump', j.id); const s = j.key && S.sessions.find(s => s.key === j.key); if (s) goSession(s); else if (j.many) toast('More than one session sent a notification. Choose it in the list; those that wait for you are at the top.'); }
 const told = new Set(); let firstLoad = true;
 let lastNext = null;
 function nextWaiting() { const w = S.sessions.filter(s => s.group === 'waiting'); if (!w.length) return toast('No session is waiting for you right now.'); const i = w.findIndex(s => s.key === lastNext), s = w[(i + 1) % w.length]; lastNext = s.key; goSession(s); }
 addEventListener('keydown', e => {
-  if (!isShortcut(e) && !(!/Mac/.test(navigator.platform) && e.ctrlKey && !e.target.closest?.('.term') && ['k', 'j', 'b', 'e', 'i', '\\'].includes(e.key))) return; e.preventDefault(); const k = e.key.toLowerCase();
+  if (!isShortcut(e) && !(!MAC && e.ctrlKey && !e.target.closest?.('.term') && ['k', 'j', 'b', 'e', 'i', '\\'].includes(e.key))) return; e.preventDefault(); const k = e.key.toLowerCase();
   if (k === 'k') return palette(); if ($('dialog[open]')) return;
   if (k === 'j') nextWaiting(); else if (k === '\\') bus.grid(); else if (k === 'e') togglePanel(); else if (k === 'i') { const t = S.terms.get(S.view?.type === 'term' ? S.view.id : S.focus); t && t.info.tool === 'claude' && t.info.exit === null ? research(t.info.id) : toast('Open a Claude session first.'); } else if (k === 'b') { document.body.classList.toggle('norail'); } else { const s = numbered()[+e.code.slice(5) - 1]; if (s) goSession(s); }
 });

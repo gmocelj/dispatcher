@@ -37,3 +37,7 @@ test('only a Safari web app of this address is opened', mac, async () => {
   const d = path.join(HOME, 'apps'), app = (n, id, url) => put(`${d}/${n}.app/Contents/Info.plist`, `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${id}</string><key>Manifest</key><dict><key>start_url</key><string>${url}</string></dict></dict></plist>`);
   app('a', 'com.example.x', 'http://localhost:4777/'); app('b', 'com.apple.Safari.WebApp.1', 'http://localhost:47770/'); assert.equal(await C.dockApp(4777, d), ''); app('c', 'com.apple.Safari.WebApp.2', 'http://localhost:4777/#k'); assert.equal(await C.dockApp(4777, d), d + '/c.app'); assert.equal(await C.dockApp(4777, d + '/none'), '');
 });
+test('a scheduled task that did not start is told also when Claude cannot be asked', async () => {
+  let t = 0; const out = [], o = { sessions: [], notes: [], error: 'The command "claude" was not found in PATH.' }, step = watcher({ look: async () => o, away: () => true, on: () => true, send: async (title, body) => { out.push(body); }, now: () => t });
+  await step(); t = 60e3; o.notes = [{ id: 'n1', at: t, text: 'The scheduled task “Check” did not start: Cannot start claude' }]; for (; t < 600e3; t += 5000) await step(); assert.deepEqual(out, [o.notes[0].text]);
+});

@@ -22,7 +22,7 @@ Requires Node 22.13+, `python3`, `git` and the Claude Code CLI.
     npm ci --ignore-scripts   # first time only, when you did not use the script
     npm start
 
-The browser opens by itself. In Chrome you can install it as a separate app; its icon then shows how many sessions wait for you.
+On macOS the browser opens by itself; on Linux open the link that is printed. In Chrome you can install it as a separate app; its icon then shows how many sessions wait for you.
 Another port: `PORT=5000 npm start`.
 
 To look around first, with invented data and without any agent: `npm run demo`.
@@ -72,6 +72,8 @@ For the Dock: in Safari choose File > Add to Dock, in Chrome choose Install. If 
 The app has its own guide: `?` in the lower left corner, or search for a topic with `⌘K`.
 
 ## Shortcuts
+
+On Linux use Ctrl instead of `⌘`; inside a terminal, where Ctrl belongs to the program, use the Super key.
 
 | | |
 |---|---|

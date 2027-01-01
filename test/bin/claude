@@ -3,6 +3,7 @@
 import fs from 'node:fs'; import { spawn } from 'node:child_process';
 const a = process.argv.slice(2);
 if (a[0] === 'agents') { let t = '[]'; try { t = fs.readFileSync(process.env.HOME + '/agents.json', 'utf8'); } catch {} console.log(t); process.exit(); }
+if (a[0] === 'REFUSE') { console.log('Error creating worktree: Workspace trust not yet accepted. Run `claude` once in this directory and accept the trust dialog.'); process.exit(1); }
 console.log('ARGS ' + JSON.stringify(a)); const at = a.indexOf('--settings'), hooks = at < 0 ? null : JSON.parse(a[at + 1]).hooks;
 const call = (event, p) => new Promise(ok => { const h = hooks[event][0].hooks[0], c = spawn(h.command, h.args, { stdio: ['pipe', 'pipe', 'inherit'] }); let o = ''; c.stdout.on('data', d => { o += d; }); c.on('close', () => ok(o)); c.stdin.end(JSON.stringify(p)); });
 if (a[0] === 'TRUST') { // drawn like the real one: gaps are cursor moves, and the answer erases it

@@ -98,7 +98,7 @@ server.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} 
 // two servers over the same data would fight for the terminals
 const PID = path.join(DATA, 'server.pid'), SERVICE = !!process.env.DISPATCHER_SERVICE;
 let other = 0; try { other = Number(fs.readFileSync(PID, 'utf8')); } catch {}
-if (other && other !== process.pid) { let cmd = ''; try { cmd = execFileSync('ps', ['-o', 'command=', '-p', String(other)], { encoding: 'utf8' }); } catch {} if (/server\.mjs|service-run\.mjs/.test(cmd)) { console.error('Dispatcher is already running. Open it: npm run open'); process.exit(1); } }
+if (other && other !== process.pid) { let cmd = ''; try { cmd = execFileSync('ps', ['-o', 'command=', '-p', String(other)], { encoding: 'utf8' }); } catch {} if (/server\.mjs|service-run\.mjs/.test(cmd)) { console.error('Dispatcher is already running. ' + (process.platform === 'darwin' ? 'Open it: npm run open' : 'Open the link that it printed when it started.')); process.exit(1); } }
 fs.writeFileSync(PID, String(process.pid), { mode: 0o600 });
 if (SERVICE) try { const f = fs.openSync(path.join(DATA, 'service.log'), 'r+'); try { if (fs.fstatSync(f).size > 1e6) fs.ftruncateSync(f); } finally { fs.closeSync(f); } } catch {}
 

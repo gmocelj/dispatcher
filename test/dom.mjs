@@ -1,0 +1,27 @@
+// Just enough of a browser to run the real files from public/ against the real server. Import it after ./helper.mjs; not a test.
+const attr = { id: 'id', type: 'type', name: 'name' };
+class Node {
+  constructor(tag) { Object.assign(this, { tagName: tag.toUpperCase(), kids: [], dataset: {}, attrs: {}, style: { setProperty() {} }, className: '', hidden: false, parent: null, val: undefined, scrollTop: 0, scrollHeight: 0, clientHeight: 0, clientWidth: 0 }); }
+  append(...k) { for (const x of k.flat()) { const n = x instanceof Node ? x : String(x); if (n instanceof Node) n.parent = this; this.kids.push(n); } } replaceChildren(...k) { this.kids = []; this.append(...k); } prepend(...k) { const old = this.kids; this.kids = []; this.append(...k); this.kids.push(...old); }
+  get children() { return this.kids.filter(k => k instanceof Node); } get firstChild() { return this.kids[0] ?? null; } get lastChild() { return this.kids.at(-1) ?? null; } get firstElementChild() { return this.children[0] ?? null; }
+  get textContent() { return this.kids.map(k => k instanceof Node ? k.textContent : k).join(''); } set textContent(v) { this.kids = [String(v)]; }
+  // a select takes only the values that it offers, and starts with the first or the selected one
+  get value() { if (this.tagName !== 'SELECT') return this.val ?? ''; const o = this.children; return (this.val !== undefined ? o.find(x => x.value === this.val)?.value : (o.find(x => x.selected) || o[0])?.value) ?? ''; } set value(v) { this.val = String(v); }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k] ?? null; } get classList() { const n = this, l = () => n.className.split(/\s+/).filter(Boolean); return { contains: c => l().includes(c), add: c => { n.className = [...new Set([...l(), c])].join(' '); }, remove: c => { n.className = l().filter(x => x !== c).join(' '); }, toggle: (c, on = !l().includes(c)) => on ? n.classList.add(c) : n.classList.remove(c) }; }
+  is(sel) { return sel.split(',').some(s => { const m = /^([a-z]*)(?:#([\w-]+))?((?:\.[\w-]+)*)(?:\[([\w-]+)(?:="?([^"\]]*)"?)?\])?$/.exec(s.trim()); if (!m) return false; const v = m[4] && (m[4].startsWith('data-') ? this.dataset[m[4].slice(5)] : attr[m[4]] ? this[attr[m[4]]] : this.attrs[m[4]]); return (!m[1] || this.tagName === m[1].toUpperCase()) && (!m[2] || this.id === m[2]) && m[3].split('.').filter(Boolean).every(c => this.classList.contains(c)) && (!m[4] || (v != null && (m[5] === undefined || v === m[5]))); }); }
+  get all() { return this.children.flatMap(c => [c, ...c.all]); } querySelectorAll(s) { return this.all.filter(n => n.is(s)); } querySelector(s) { return this.querySelectorAll(s)[0] ?? null; } closest(s) { let n = this; while (n && !n.is(s)) n = n.parent; return n; } contains(x) { return x === this || this.all.includes(x); }
+  focus() {} remove() { if (this.parent) this.parent.kids = this.parent.kids.filter(k => k !== this); } after() {} before() {} scrollIntoView() {} addEventListener() {} showModal() { this.open = true; } close() { this.open = false; } getBoundingClientRect() { return { left: 0, top: 0, bottom: 0, width: 800, height: 600 }; }
+}
+const ids = new Map(), kept = new Map(), byId = id => { if (!ids.has(id)) { const n = new Node('div'); n.id = id; ids.set(id, n); } return ids.get(id); }; for (const id of ['panel', 'menu', 'toast']) byId(id).hidden = true;
+const root = new Node('html'), find = s => /^#[\w-]+$/.test(s) ? byId(s.slice(1)) : s === '#pbody .commit' ? byId('pbody').querySelector('.commit') : s.endsWith('[open]') ? null : new Node('div'), net = globalThis.fetch;
+Object.defineProperty(globalThis, 'navigator', { value: { platform: 'MacIntel' }, configurable: true });
+const every = globalThis.setInterval; globalThis.setInterval = (...a) => every(...a).unref(); // the timers of the page must not keep the test open
+export async function browser(s, dir = '../public/') { // the page, connected to this server
+  Object.assign(globalThis, { window: globalThis, location: { hash: '#' + s.key() }, history: { replaceState() {} }, addEventListener() {}, innerWidth: 1200, innerHeight: 800, confirm: () => true, getSelection: () => '', matchMedia: () => ({ matches: false, addEventListener() {} }), ResizeObserver: class { observe() {} },
+    localStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)) }, document: { documentElement: root, body: root, activeElement: null, hidden: false, hasFocus: () => true, createElement: t => new Node(t), createElementNS: (_, t) => new Node(t), querySelector: find, querySelectorAll: () => [] }, fetch: (u, o) => net('http://127.0.0.1:' + s.port + u, o) });
+  const core = await import(dir + 'core.js'), pages = await import(dir + 'pages.js'), panel = await import(dir + 'panel.js'), { S, bus } = core;
+  bus.refresh = async () => { Object.assign(S, await core.api('overview')); }; bus.go = v => { S.view = v; }; await bus.refresh();
+  const button = (n, text) => { const b = n.querySelectorAll('button').find(b => b.textContent === text); if (!b) throw new Error('No button “' + text + '” in: ' + n.textContent); return b; };
+  return { ...core, ...pages, ...panel, dlg: byId('dlg'), pbody: byId('pbody'), button, click: (n, text) => button(n, text).onclick({ preventDefault() {}, target: n }), field: name => byId('dlg').querySelector('#f-' + name),
+    async submit() { await byId('dlg').querySelector('form').onsubmit({ preventDefault() {} }); const e = byId('dlg').querySelector('.err'); return byId('dlg').open ? e.textContent : ''; } };
+}

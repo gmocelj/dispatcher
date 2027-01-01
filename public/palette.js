@@ -5,7 +5,7 @@ import { newSession, editProject, editSchedule } from './pages.js';
 import { GUIDE } from './guide.js';
 import { openTab, togglePanel } from './panel.js';
 
-const d = $('#pal'), q = $('#palq'), list = $('#palr'); let items = [], at = 0, no = 0, timer;
+const d = $('#pal'), q = $('#palq'), list = $('#palr'); let items = [], at = 0, no = 0, timer; const who = String(Math.random());
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); // "kosarica" finds "košarica"
 const ACTIONS = [['New session', () => newSession()], ['New project', () => editProject()], ['Schedule a task', () => editSchedule()], ['All terminals', () => bus.grid()], ['Changes', () => openTab('changes')], ['Files', () => openTab('files')], ['Commit history', () => openTab('log')], ['Worktrees', () => openTab('trees')], ['Project commands', () => openTab('cmds')], ['Show or hide the panel', () => togglePanel()], ['Today: what was done and what needs you', () => bus.go({ type: 'today' })], ['Running workflows and subagents', () => bus.go({ type: 'work' })], ['Schedule', () => bus.go({ type: 'schedule' })], ['Statistics', () => bus.go({ type: 'stats' })], ['Guide', () => bus.go({ type: 'guide' })], ['Settings', () => bus.go({ type: 'settings' })]];
 function draw(found = null) {
@@ -19,7 +19,7 @@ function draw(found = null) {
 }
 function mark() { for (const o of list.querySelectorAll('.opt')) { const on = o.id === 'opt-' + at; o.setAttribute('aria-selected', on); if (on) { o.scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', o.id); } } }
 const pick = i => { const f = items[i]; if (f) { d.close(); f(); } };
-q.oninput = () => { at = 0; const n = ++no, v = q.value.trim(); clearTimeout(timer); draw(); if (v.length > 1) timer = setTimeout(async () => { const { results } = await api('search', { q: v }).catch(() => ({ results: [] })); if (n === no && d.open) draw(results); }, 250); };
+q.oninput = () => { at = 0; const n = ++no, v = q.value.trim(); clearTimeout(timer); draw(); if (v.length > 1) timer = setTimeout(async () => { const { results } = await api('search', { q: v, who }).catch(() => ({ results: [] })); if (n === no && d.open) draw(results); }, 250); };
 q.onkeydown = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % (items.length || 1); mark(); } if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); pick(at); } };
 d.onclick = e => { if (e.target === d) d.close(); };
 export function palette() { if (d.open) return d.close(); q.value = ''; at = 0; no++; draw(); d.showModal(); q.focus(); }

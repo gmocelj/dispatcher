@@ -1,5 +1,6 @@
 // Left side: strips of active sessions, past sessions, projects.
 import { $, S, bus, el, btn, ago, base, store, num, WHY, AGENTS, agentTag, toast, limitText, api, vscode, menu, act, form, short } from './core.js';
+import { keys } from './keys.js';
 import { run, closeTerm, size, adopt } from './terms.js';
 import { editProject, newSession } from './pages.js';
 import { warnings, line } from './overlap.js';
@@ -59,7 +60,7 @@ export async function finish(cwd, path, after = () => {}) {
     o.files.length && { name: 'message', label: 'Commit message', required: true },
     o.busy.length && node(el('p', 'err', 'A session is working in the main folder: ' + o.busy[0] + '. The merge changes files under it.')),
     { name: 'remove', type: 'check', label: 'Then remove the folder and the branch', value: !o.block, help: o.block ? 'Not possible now. ' + o.block : 'Files that git ignores there are deleted too.' + (o.sessions.length ? ' Its session is closed; you can still read the conversation, but not continue it.' : '') },
-  ], some ? 'Merge' : 'Finish', async v => { const r = await api('finish', { cwd: o.main, path: o.path, files: o.files.length, message: v.message, remove: v.remove }); toast(r.text); await bus.refresh(); after(); });
+  ], some ? 'Merge' : 'Finish', async v => { const r = await api('finish', { cwd: o.main, path: o.path, seen: o.seen, message: v.message, remove: v.remove }); toast(r.text); await bus.refresh(); after(); });
 }
 export function sessionMenu(s, x, y) {
   const set = b => act('session', { id: s.sessionId, ...b }), p = S.projects.find(p => p.id === s.project);
@@ -107,7 +108,7 @@ function agentFilter() {
 let sig = '';
 export function renderSide() {
   const waiting = S.sessions.filter(s => s.group === 'waiting').length, nx = $('#next');
-  nx.hidden = !waiting; if (waiting) nx.replaceChildren(el('span', '', waiting === 1 ? 'One session is waiting for you' : 'Waiting for you: ' + waiting), el('kbd', '', '⌘J'));
+  nx.hidden = !waiting; if (waiting) nx.replaceChildren(el('span', '', waiting === 1 ? 'One session is waiting for you' : 'Waiting for you: ' + waiting), el('kbd', '', keys('⌘J')));
   for (const b of document.querySelectorAll('[data-go]')) b.classList.toggle('on', S.view?.type === b.dataset.go);
   const jobs = S.sessions.reduce((n, s) => n + (s.work ? s.work.workflows.length + s.work.agents.length : 0), 0), jb = document.querySelector('[data-go=work]'), jt = 'Running' + (jobs ? ' (' + jobs + ')' : ''); if (jb.textContent !== jt) jb.textContent = jt;
   const n = JSON.stringify([S.rev, S.hid, S.view, S.focus, S.tab, limits, [...S.terms.values()].map(t => t.info), Math.floor(Date.now() / 60000)]); if (n === sig) return; sig = n;
@@ -133,7 +134,7 @@ export function renderSide() {
       const [b, o] = toggle(cwd, base(cwd) + ' (' + r.length + ')', cwd); out.push(el('div', 'fold', b, cwd && btn('+', () => newSession({ cwd }), '', 'New session in ' + base(cwd))));
       if (o) { const l = limits[cwd] || 10; out.push(...r.slice(0, l).map(row)); if (r.length > l) out.push(btn('Show more', () => { limits[cwd] = l + 50; renderSide(); }, 'bare mut')); }
     }
-    const arch = mine.filter(s => s.archived); if (arch.length) { const [b, o] = toggle('#a', 'Archived (' + arch.length + ')'); out.push(el('div', 'fold', b), ...(o ? arch.slice(0, 200).map(row) : [])); }
+    const arch = mine.filter(s => s.archived); if (arch.length) { const [b, o] = toggle('#a', 'Archived (' + arch.length + ')'); out.push(el('div', 'fold', b), ...(o ? arch.slice(0, limits['#a'] || 200).map(row) : []), o && arch.length > (limits['#a'] || 200) ? btn('Show more', () => { limits['#a'] = (limits['#a'] || 200) + 200; renderSide(); }, 'bare mut') : ''); }
     if (!out.length) out.push(el('p', 'pempty', 'No sessions yet. Start the first one.'));
   }
   list.replaceChildren(...out); list.scrollTop = y; if (foc) [...list.querySelectorAll('[data-key]')].find(b => b.dataset.key === foc)?.focus({ preventScroll: true });

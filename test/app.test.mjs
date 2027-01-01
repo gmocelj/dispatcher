@@ -1,0 +1,10 @@
+import { ROOT, DATA, until, folder } from './helper.mjs'; import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
+const { build, exe, ID } = await import('../lib/app.mjs'), mac = { skip: process.platform !== 'darwin' };
+test('the service has its own app, so macOS asks in the name of Dispatcher', mac, async () => { // it is started here directly, never by launchd
+  const f = await build(DATA), app = path.join(DATA, 'app/Dispatcher.app'), get = k => execFileSync('/usr/bin/plutil', ['-extract', k, 'raw', '-o', '-', app + '/Contents/Info.plist'], { encoding: 'utf8' }).trim();
+  assert.equal(f, exe(DATA)); execFileSync('/usr/bin/codesign', ['--verify', '--strict', app]); assert.deepEqual(['CFBundleIdentifier', 'CFBundleDisplayName', 'LSUIElement'].map(get), [ID, 'Dispatcher', 'true']); assert.ok(get('NSDocumentsFolderUsageDescription')); assert.deepEqual(fs.readdirSync(DATA + '/app').sort(), ['Dispatcher.app', 'version']);
+  const at = fs.statSync(app).birthtimeMs; await build(DATA); assert.equal(fs.statSync(app).birthtimeMs, at, 'built once, because a new one would have to ask again');
+  const log = path.join(folder('l'), 'log'), said = t => until(() => fs.existsSync(log) && fs.readFileSync(log, 'utf8').includes(t), t), code = `const fs = require('fs'), say = t => fs.appendFileSync(${JSON.stringify(log)}, t); process.on('SIGTERM', () => { say('term '); process.exit(7); }); process.stdin.on('end', () => { say('alone '); process.exit(); }).resume(); say('up ' + process.argv[1] + ' ');`;
+  const go = async () => { fs.rmSync(log, { force: true }); const p = spawn(f, [process.execPath, '-e', code, 'a b'], { stdio: 'ignore' }), end = new Promise(ok => p.on('exit', (c, s) => ok(s || c))); await said('up a b'); return { p, end }; };
+  let r = await go(); r.p.kill('SIGTERM'); assert.equal(await r.end, 7, 'the signal and the result are passed on'); await said('term'); r = await go(); r.p.kill('SIGKILL'); await r.end; await said('alone');
+});

@@ -30,7 +30,7 @@ main() {
   # the service of another copy must not be taken over silently
   label=local.dispatcher; [ "${PORT:-4777}" = 4777 ] || label=$label.$PORT
   plist="$HOME/Library/LaunchAgents/$label.plist"; [ "$os" = Darwin ] || service=no
-  if [ "$service" = yes ] && [ -f "$plist" ] && ! grep -qF "<string>$dir</string>" "$plist"; then
+  if [ "$service" = yes ] && [ -f "$plist" ] && ! grep -qF "<string>$(printf %s "$dir" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')</string>" "$plist"; then
     fail "Dispatcher already runs from another folder. Turn it off there with npm run service:off, then try again."
   fi
 
@@ -44,7 +44,7 @@ main() {
   say "Dispatcher $version is ready."
   have claude || say "Claude Code was not found. To start and follow Claude sessions, install it: https://claude.com/claude-code"
 
-  if [ "$service" = no ]; then say "Start it, or start it again if it is running: npm start"
+  if [ "$service" = no ]; then say "Start it, or start it again if it is running:" "  cd '$dir' && npm start"
   elif [ -f "$plist" ]; then npm run -s service:restart
   elif [ -n "$update" ]; then say "The service is not on. Start Dispatcher again if it is running: npm start"
   else

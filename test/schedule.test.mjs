@@ -19,6 +19,11 @@ test('a task in a separate worktree: empty folders go, results stay', async () =
     const f = await run(); lock(f, 'mine'); const g = await run(); assert.deepEqual([c, d, e, f, g].map(has), [true, true, true, true, true], 'changes, a commit, an ignored file and a foreign lock stay'); assert.deepEqual((await task()).trees, [c, d, e, f, g]);
     // Finish removes the lock of a Claude that is gone, and respects the others
     assert.match((await s.api('finishLook', { cwd: r, path: base + f })).block, /locked: mine/); lock(d, 'claude session x (pid ' + process.pid + ' start now)'); assert.match((await s.api('finishLook', { cwd: r, path: base + d })).block, /locked/);
-    git(r, 'worktree', 'unlock', base + d); lock(d, 'claude session x (pid 999999 start now)'); assert.equal((await s.api('finish', { cwd: r, path: base + d, files: 0, remove: true })).removed, true); assert.ok(!has(d));
+    git(r, 'worktree', 'unlock', base + d); lock(d, 'claude session x (pid 999999 start now)'); assert.equal((await s.api('finish', { cwd: r, path: base + d, seen: (await s.api('finishLook', { cwd: r, path: base + d })).seen, remove: true })).removed, true); assert.ok(!has(d));
+  } finally { await s.kill('SIGTERM'); }
+});
+test('a task that refuses to start says why', async () => {
+  const s = await server(), r = repo('fresh'); try { await s.api('scheduleSave', { prompt: 'REFUSE', cwd: r, days: [1], every: 0, time: '09:00' }); const get = async () => { const o = await s.api('overview'); return { s: o.schedules.at(-1), notes: o.notes }; }, { id } = (await get()).s, { term } = await s.api('scheduleRun', { id });
+    const o = await until(async () => { const o = await get(); return o.s.lastError && o; }, 'the reason'); assert.match(o.s.lastError, /not yet allowed to work in this folder/); assert.match(o.notes.at(-1).text, /REFUSE.*did not start/); await s.api('close', { id: term }); await sleep(300);
   } finally { await s.kill('SIGTERM'); }
 });
